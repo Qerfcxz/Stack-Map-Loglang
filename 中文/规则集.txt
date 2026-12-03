@@ -1,294 +1,147 @@
-该数据结构由六个栈、一个数字流、一个标量寄存器和八个映射组成。
+该数据结构由五个栈（其中 NS 为预置无限递增自然数流栈）和六个映射组成。
 
-六个栈与一个数字流从上到下依次为（均以右端为栈顶）：
-1. 输入栈 IP（待执行的代码块、Token 流与解包后的宏指令）
-2. 数字流 NM（预置无限递增自然数流 1 2 3 ...）
-3. 量化栈 QN（论元实体排队栈，等待量词闭包）
-4. 等待栈 WT（高阶延续闭包、实体中间态及修饰极性暂存区）
-5. 成分栈 CM（活跃成分及其真值极性游标栈，格式为 Polarity Entity）
-6. 排列栈 PR（置换群操作与流水线暂存栈）
-7. 输出栈 OP（即时运算与规约工作台）
+五个栈依次为（均以右端为栈顶）：
+1. 输入栈 IS（待执行的代码块、指令序列与展开后的列表流，从栈顶依次出栈）
+2. 数字流 NS（预置无限递增自然数字符串流 "0" "1" "2" ...，以 "0" 为栈顶，用于分配唯一实体标号）
+3. 量化栈 QS（实体排队栈，存放尚未完成受限量词闭合的实体标号）
+4. 等待栈 WS（高阶延续闭包与待触发修饰算子的暂存栈）
+5. 输出栈 OS（即时运算与规约工作台，兼作谓词论元供给栈）
 
-一个标量寄存器：
-- 焦点寄存器 <F>（标量整数，初始为 0，记录当前执行闭包的核心宿主实体）
-
-八个映射分别为：
-1. 限制域映射 Imap（累积集合内涵限制式）
-2. 核域映射 Omap（累积外部主陈述谓词命题）
-3. 量化映射 Qmap（映射实体的量词类型，缺省为 Exist）
-4. 集合映射 Smap（实体所属的基底集合名称）
-5. 模式映射 Mmap（True=内模式/写入 Imap，False=外模式/写入 Omap）
-6. 焦点标记映射 Fmap（True=定语从句受保护宿主，False=普通论元）
-7. 环境映射 Emap（动态变量别名映射，用于跨子句代词照应）
-8. 全局宏映射 Map（从集合名称字符串到对应格框宏代码的映射表）
-
-所有实体相关映射的键均为实体数字标号。
+六个映射分别为（实体相关映射均以实体标号字符串为键，值可为字符串或列表/代码块）：
+1. 集合映射 SM（实体所属的基底集合名称，如具体概念名或事态集合 "Ω"）
+2. 限制域映射 IM（累积实体的限制域修饰或定语从句条件）
+3. 核域映射 OM（累积实体的核域命题）
+4. 量化映射 QM（实体的量词内核或编写宏管线；为空 [] 时按默认存在量词处理）
+5. 元数映射 AM（实体的配价/元数，以 Peano 嵌套列表的深度表示）
+6. 环境映射 EM（双向变量别名映射，记录 实体标号 <-> 变量名，用于跨子句回指）
 
 符号约定：
-小写字母表示变量或任意元素
-大写字母表示任意元素或特定类型
-"A:N" 表示实体数字标号
-"A:S" 表示集合词
-"A:R" 表示关系词
-"A:QQ" 表示量化词
-"A:SS" 表示变换词
-"A:B" 表示布尔值（True 或 False）
-"Ω" 表示事件集合
-"#" 表示空表达式（#∧A=A，A∧#=A，#∧#=#）
+a、b 表示变量名、字符串/符号或列表（其中 ABSTRACT 与映射操作中的键为符号名称）
+A、B、An...A1 表示任意元素（符号、λ 表达式、列表或排列等）
+α1, α2, ..., αn 表示正整数位置索引（1 对应栈顶，n 对应自栈顶起的第 n 个元素）
+~ 表示栈或映射的名称/标识符（如 WS、QM、EM）
+~~ 表示名称 ~ 所指代的“实际栈或映射本体”（用以区分名与实）
+[A,...] 表示当前待弹出端（头部）元素为 A、其余部分为 ... 的列表
 "!" 表示运算执行触发符
-"[...,A]" 表示 List 的顶部（右端）元素为 A
-"??" 表示任意匹配的栈或映射
-"∇" 表示状态机转移时的副作用操作
-"-" 表示什么都没有（保持不变 / 空操作 / No-op）
+"?" 表示查找失败、空栈获取或条件不满足时的兜底返回符号
+"∇" 表示状态机转移时伴随的映射副作用操作
 规则中未显式提及的栈与映射默认保持原状态不变。
 
 执行流程：
-1. 输入指令序列压入 IP
-2. 匹配一次起始规则（从上到下匹配）
-3. 循环匹配循环规则直至不动点（从上到下匹配）
-4. 重复直至 IP 为空
+1. 将输入指令序列压入 IS（序列左端位于栈顶）
+2. 匹配一次起始规则（按编号从上到下顺序匹配）
+3. 循环匹配循环规则直至不动点（按编号从上到下顺序匹配）
+4. 重复步骤 2~3，直至 IS 为空且无法继续触发规则
 
 <起始规则>
 
 1.
-IP: []
+IS: []
 =>
-IP:
+IS:
 
 2.
-IP: [...,A]
-OP:
+IS: [A,...]
+OS:
 =>
-IP: [...]
-OP: A
+IS: [...]
+OS: A
 
 3.
-IP: A
-OP:
+IS: A
+OS:
 =>
-IP:
-OP: A
+IS:
+OS: A
 
 <循环规则>
 
 1.
-NM: A:N
-QN:
-WT:
-OP: B:S !
+OS: b a SPLICE !
 =>
-NM:
-QN: A
-WT: A
-OP:
-∇
-insert A # Imap
-insert A # Omap
-insert A Exist Qmap
-insert A B Smap
-insert A True Mmap
-insert A False Fmap
+OS: a++b
 
-2a.
-IP:
-WT: λa.B A:N
-OP: Combine !
+2.
+OS: B λa.A APPLY !
 =>
-IP: B[a:=A]
-WT:
-OP:
-
-2b.
-CM:
-WT: A:N
-OP: Combine !
-=>
-CM: True A
-WT:
-OP:
+OS: A[a:=B]
 
 3.
-OP: E:B D:B C:N B:N A:R !
+OS: A a ABSTRACT !
 =>
-OP: C
-∇
-let F=if E then R(α_C,α_B) else ¬R(α_C,α_B) in if D then insert C (lookup C Imap∧F) Imap else insert C (lookup C Omap∧F) Omap
+OS: λa.A
 
 4.
-IP:
-OP: A Thaw !
+OS: B A ELIMINATE !
 =>
-IP: A
-OP:
+OS: (if A==B then () else (B A))
 
 5.
-IP:
-OP: B λa.A Apply !
+OS: B A ~ INSERT !
 =>
-IP: A[a:=B]
-OP:
+OS:
+∇
+insert A B ~~
 
 6.
-OP: A:B Not !
+OS: A ~ DELETE !
 =>
-OP: (not A)
+OS:
+∇
+delete A ~~
 
 7.
-OP: B:B A:B And !
+OS: A ~ LOOKUP !
 =>
-OP: A&&B
+OS: (lookup A ~~)
 
 8.
-OP: B:B A:B Or !
+~~:
+OS: A ~ BACK !
 =>
-OP: A||B
+~~: A
+OS:
 
 9.
-OP: B A Equal !
+~~: A
+OS: ~ GET !
 =>
-OP: A==B
+~~:
+OS: A
 
 10.
-OP: B:N A ?? Insert !
+~~: An ... A3 A2 A1
+OS: (α1,α2,α3,...,αn) ~ PERMUTE !
 =>
-OP: B
-∇
-insert B A ??
+~~: Aαn ... Aα3 Aα2 Aα1
+OS:
 
 11.
-OP: A:N ?? Lookup !
+OS: (α1,α2,α3,...,αn) SWAP !
 =>
-OP: (lookup A ??)
+OS: (αn,α2,α3,...,α1)
 
 12.
-??: A
-OP: ?? Get !
+OS: (α1,α2,α3,...,αn) LEFT !
 =>
-??:
-OP: A
+OS: (α2,α3,...,αn,α1)
 
 13.
-??:
-OP: A ?? Back !
+OS: (α1,α2,α3,...,αn) RIGHT !
 =>
-??: A
-OP:
+OS: (αn,α1,α2,α3,...)
 
 14.
-OP: Use !
+OS: (α1,α2,α3,...,αn) TOP !
 =>
-OP: <F>
+OS: (α1,α2,α3,...,αn,1+n)
 
 15.
-OP: A:N Assign !
+OS: (α1,α2,α3,...,αn) BOTTOM !
 =>
-OP:
-∇
-<F>:=A
+OS: (1,1+α1,1+α2,1+α3,...,1+αn)
 
 16.
-QN: B:N A:N
-OP: Build !
+OS: !
 =>
-QN: A
-OP:
-∇
-if lookup A Mmap then insert A (lookup B Qmap)(α_B,{α_B∈lookup B Smap|lookup B Imap})(lookup B Omap∧lookup A Imap) Imap else insert A (lookup B Qmap)(α_B,{α_B∈lookup B Smap|lookup B Imap})(lookup B Omap∧lookup A Omap) Omap
-delete B Imap
-delete B Omap
-delete B Qmap
-delete B Smap
-delete B Mmap
-delete B Fmap
-
-17.
-IP:
-CM: A:N
-OP: Mapping !
-=>
-IP: (lookup (lookup A Smap) Map)
-CM: A:N
-OP:
-
-18.
-OP: B:N A:QQ Quantify !
-=>
-OP: B
-∇
-insert B (A (lookup B Qmap)) Qmap
-
-19.
-OP: B:N A:SS Transform !
-=>
-OP: B
-∇
-insert B (A (lookup B Smap)) Smap
-
-20a.
-IP:
-PR: A
-OP: Traverse !
-=>
-IP: ! Traverse A
-PR:
-OP:
-
-20b.
-OP: Traverse !
-=>
-OP:
-
-21.
-IP:
-OP: C B A:B If !
-=>
-IP: (if A then B else C)
-OP:
-
-22.
-CM: A:N
-OP: a Upload !
-=>
-CM: A
-OP:
-∇
-insert a A Emap
-
-23.
-CM:
-OP: a Download !
-=>
-CM: (lookup a Emap)
-OP:
-
-24.
-QN: An:N ... A3:N A2:N A1:N
-OP: (in,...,i3,i2,i1) Permute !
-=>
-QN: Ain ... Ai3 Ai2 Ai1
-OP:
-
-25.
-OP: (in,...,i3,i2,i1) Swap !
-=>
-OP: (i1,...,i3,i2,in)
-
-26.
-OP: (in,...,i3,i2,i1) Left !
-=>
-OP: (...,i3,i2,i1,in)
-
-27.
-OP: (in,...,i3,i2,i1) Right !
-=>
-OP: (i1,in,...,i3,i2)
-
-28.
-OP: (in,...,i3,i2,i1) Top !
-=>
-OP: (n+1,in,...,i3,i2,i1)
-
-29.
-OP: (in,...,i3,i2,i1) Bottom !
-=>
-OP: (1+in,...,1+i3,1+i2,1+i1,1)
+OS: ?

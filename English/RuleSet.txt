@@ -1,294 +1,147 @@
-This data structure consists of six stacks, one number stream, one scalar register, and eight maps.
+The data structure consists of five stacks (among which NS is a pre-populated infinite increasing stream stack of natural numbers) and six maps.
 
-The six stacks and one number stream are, from top to bottom (with the right end as the top of stack in all cases):
-1. Input Stack (IP): Queue of instruction blocks, token streams, and unpacked macros awaiting execution.
-2. Number Stream (NM): Pre-initialized infinite stream of monotonically increasing natural numbers: 1 2 3 ...
-3. Quantifier Queue / Stack (QN): Argument entity queue awaiting quantifier closure.
-4. Wait Stack (WT): Staging area for higher-order continuation closures, intermediate entities, and modifier polarities.
-5. Component Stack (CM): Storage for active components and their truth-polarity cursors, formatted as Polarity Entity.
-6. Permutation Stack (PR): Buffer and pipeline for permutation group operations.
-7. Output Stack (OP): Immediate evaluation, computation, and reduction workbench.
+The five stacks are as follows (all with the right end as the top of the stack):
+1. Input Stack IS (code blocks, instruction sequences, and expanded list streams to be executed, popped sequentially from the top)
+2. Number Stream NS (pre-populated infinite increasing stream of natural number strings "0" "1" "2" ..., with "0" at the top, used to allocate unique entity IDs)
+3. Quant Stack QS (entity queuing stack, storing entity IDs that have not yet undergone restricted quantifier closure)
+4. Wait Stack WS (temporary stack for higher-order continuation closures and pending modifier operators)
+5. Output Stack OS (workspace for immediate computation and reduction, also serving as the argument supply stack for predicates)
 
-One scalar register:
-- Focus Register (<F>): Scalar integer, initialized to 0, tracking the core host entity currently undergoing closure.
-
-The eight maps are:
-1. Restrictor Map (Imap): Accumulates nominal intensional restriction formulas.
-2. Nuclear Scope Map (Omap): Accumulates external main assertive predicate propositions.
-3. Quantifier Map (Qmap): Maps entity variables to generalized quantifier forces (default: Exist).
-4. Base Set Map (Smap): Records the base category name of an entity.
-5. Mode Map (Mmap): True = Inner mode / writes to Imap; False = Outer mode / writes to Omap.
-6. Focus Flag Map (Fmap): True = Protected host entity of an active relative clause; False = Ordinary argument.
-7. Environment Map (Emap): Dynamic variable alias map for cross-clause pronoun coreference.
-8. Global Lexical Macro Map (Map): Global dictionary mapping set name strings to their corresponding predicate frame macro code.
-
-All keys of entity-related maps are entity numerical IDs.
+The six maps are as follows (entity-related maps all use entity ID strings as keys, and values may be strings or lists/code blocks):
+1. Set Map SM (the base set name to which an entity belongs, such as a concrete concept name or the situation set "Ω")
+2. Restrictor Map IM (accumulates restrictor modifiers or relative clause conditions of an entity)
+3. Scope Map OM (accumulates nuclear scope propositions of an entity)
+4. Quantifier Map QM (the quantifier kernel or writer macro pipeline of an entity; when empty [], defaults to the existential quantifier)
+5. Arity Map AM (the valence/arity of an entity, represented by the nesting depth of a Peano nested list)
+6. Environment Map EM (bidirectional variable alias map, recording entity ID <-> variable name, used for cross-clausal anaphora)
 
 Notational Conventions:
-- Lowercase letters denote variables or arbitrary elements.
-- Uppercase letters denote arbitrary elements or specific types.
-- "A:N" denotes an entity numerical ID.
-- "A:S" denotes a set word.
-- "A:R" denotes a relation word.
-- "A:QQ" denotes a quantifier word.
-- "A:SS" denotes a transform word.
-- "A:B" denotes a boolean value (True or False).
-- "Ω" denotes the event universe / event set.
-- "#" denotes the empty/dummy expression (# ∧ A = A, A ∧ # = A, # ∧ # = #).
-- "!" denotes the execution trigger symbol.
-- "[..., A]" denotes a list whose top (right-end) element is A.
-- "??" denotes any matched stack or map.
-- "∇" denotes side-effect operations during state transition.
-- "-" denotes nothing (remains unchanged / no-op / identity).
+a, b denote variable names, strings/symbols, or lists (where the key in ABSTRACT and map operations is a symbol name)
+A, B, An...A1 denote arbitrary elements (symbols, λ-expressions, lists, permutations, etc.)
+α1, α2, ..., αn denote positive integer position indices (1 corresponds to the top of the stack, n corresponds to the n-th element from the top)
+~ denotes the name/identifier of a stack or map (such as WS, QM, EM)
+~~ denotes the "actual stack or map itself" referenced by the name ~ (to distinguish name from referent)
+[A,...] denotes a list whose head element (currently to be popped) is A and whose remainder is ...
+"!" denotes the execution trigger symbol
+"?" denotes the fallback return symbol upon lookup failure, empty-stack get, or unmet condition
+"∇" denotes map side-effect operations accompanying a state machine transition
 Stacks and maps not explicitly mentioned in a rule remain unchanged by default.
 
-Execution Workflow:
-1. Push input instruction sequence into IP.
-2. Match start rules once (from top to bottom).
-3. Iteratively match loop rules until reaching a fixed point (from top to bottom).
-4. Repeat from step 2 until IP is empty.
+Execution Flow:
+1. Push the input instruction sequence onto IS (the left end of the sequence is at the top of the stack)
+2. Match one Start Rule (matching sequentially from top to bottom by rule number)
+3. Repeatedly match Loop Rules until a fixed point is reached (matching sequentially from top to bottom by rule number)
+4. Repeat steps 2–3 until IS is empty and no further rules can be triggered
 
 <Start Rules>
 
 1.
-IP: []
+IS: []
 =>
-IP:
+IS:
 
 2.
-IP: [...,A]
-OP:
+IS: [A,...]
+OS:
 =>
-IP: [...]
-OP: A
+IS: [...]
+OS: A
 
 3.
-IP: A
-OP:
+IS: A
+OS:
 =>
-IP:
-OP: A
+IS:
+OS: A
 
 <Loop Rules>
 
 1.
-NM: A:N
-QN:
-WT:
-OP: B:S !
+OS: b a SPLICE !
 =>
-NM:
-QN: A
-WT: A
-OP:
-∇
-insert A # Imap
-insert A # Omap
-insert A Exist Qmap
-insert A B Smap
-insert A True Mmap
-insert A False Fmap
+OS: a++b
 
-2a.
-IP:
-WT: λa.B A:N
-OP: Combine !
+2.
+OS: B λa.A APPLY !
 =>
-IP: B[a:=A]
-WT:
-OP:
-
-2b.
-CM:
-WT: A:N
-OP: Combine !
-=>
-CM: True A
-WT:
-OP:
+OS: A[a:=B]
 
 3.
-OP: E:B D:B C:N B:N A:R !
+OS: A a ABSTRACT !
 =>
-OP: C
-∇
-let F=if E then R(α_C,α_B) else ¬R(α_C,α_B) in if D then insert C (lookup C Imap∧F) Imap else insert C (lookup C Omap∧F) Omap
+OS: λa.A
 
 4.
-IP:
-OP: A Thaw !
+OS: B A ELIMINATE !
 =>
-IP: A
-OP:
+OS: (if A==B then () else (B A))
 
 5.
-IP:
-OP: B λa.A Apply !
+OS: B A ~ INSERT !
 =>
-IP: A[a:=B]
-OP:
+OS:
+∇
+insert A B ~~
 
 6.
-OP: A:B Not !
+OS: A ~ DELETE !
 =>
-OP: (not A)
+OS:
+∇
+delete A ~~
 
 7.
-OP: B:B A:B And !
+OS: A ~ LOOKUP !
 =>
-OP: A&&B
+OS: (lookup A ~~)
 
 8.
-OP: B:B A:B Or !
+~~:
+OS: A ~ BACK !
 =>
-OP: A||B
+~~: A
+OS:
 
 9.
-OP: B A Equal !
+~~: A
+OS: ~ GET !
 =>
-OP: A==B
+~~:
+OS: A
 
 10.
-OP: B:N A ?? Insert !
+~~: An ... A3 A2 A1
+OS: (α1,α2,α3,...,αn) ~ PERMUTE !
 =>
-OP: B
-∇
-insert B A ??
+~~: Aαn ... Aα3 Aα2 Aα1
+OS:
 
 11.
-OP: A:N ?? Lookup !
+OS: (α1,α2,α3,...,αn) SWAP !
 =>
-OP: (lookup A ??)
+OS: (αn,α2,α3,...,α1)
 
 12.
-??: A
-OP: ?? Get !
+OS: (α1,α2,α3,...,αn) LEFT !
 =>
-??:
-OP: A
+OS: (α2,α3,...,αn,α1)
 
 13.
-??:
-OP: A ?? Back !
+OS: (α1,α2,α3,...,αn) RIGHT !
 =>
-??: A
-OP:
+OS: (αn,α1,α2,α3,...)
 
 14.
-OP: Use !
+OS: (α1,α2,α3,...,αn) TOP !
 =>
-OP: <F>
+OS: (α1,α2,α3,...,αn,1+n)
 
 15.
-OP: A:N Assign !
+OS: (α1,α2,α3,...,αn) BOTTOM !
 =>
-OP:
-∇
-<F>:=A
+OS: (1,1+α1,1+α2,1+α3,...,1+αn)
 
 16.
-QN: B:N A:N
-OP: Build !
+OS: !
 =>
-QN: A
-OP:
-∇
-if lookup A Mmap then insert A (lookup B Qmap)(α_B,{α_B∈lookup B Smap|lookup B Imap})(lookup B Omap∧lookup A Imap) Imap else insert A (lookup B Qmap)(α_B,{α_B∈lookup B Smap|lookup B Imap})(lookup B Omap∧lookup A Omap) Omap
-delete B Imap
-delete B Omap
-delete B Qmap
-delete B Smap
-delete B Mmap
-delete B Fmap
-
-17.
-IP:
-CM: A:N
-OP: Mapping !
-=>
-IP: (lookup (lookup A Smap) Map)
-CM: A:N
-OP:
-
-18.
-OP: B:N A:QQ Quantify !
-=>
-OP: B
-∇
-insert B (A (lookup B Qmap)) Qmap
-
-19.
-OP: B:N A:SS Transform !
-=>
-OP: B
-∇
-insert B (A (lookup B Smap)) Smap
-
-20a.
-IP:
-PR: A
-OP: Traverse !
-=>
-IP: ! Traverse A
-PR:
-OP:
-
-20b.
-OP: Traverse !
-=>
-OP:
-
-21.
-IP:
-OP: C B A:B If !
-=>
-IP: (if A then B else C)
-OP:
-
-22.
-CM: A:N
-OP: a Upload !
-=>
-CM: A
-OP:
-∇
-insert a A Emap
-
-23.
-CM:
-OP: a Download !
-=>
-CM: (lookup a Emap)
-OP:
-
-24.
-QN: An:N ... A3:N A2:N A1:N
-OP: (in,...,i3,i2,i1) Permute !
-=>
-QN: Ain ... Ai3 Ai2 Ai1
-OP:
-
-25.
-OP: (in,...,i3,i2,i1) Swap !
-=>
-OP: (i1,...,i3,i2,in)
-
-26.
-OP: (in,...,i3,i2,i1) Left !
-=>
-OP: (...,i3,i2,i1,in)
-
-27.
-OP: (in,...,i3,i2,i1) Right !
-=>
-OP: (i1,in,...,i3,i2)
-
-28.
-OP: (in,...,i3,i2,i1) Top !
-=>
-OP: (n+1,in,...,i3,i2,i1)
-
-29.
-OP: (in,...,i3,i2,i1) Bottom !
-=>
-OP: (1+in,...,1+i3,1+i2,1+i1,1)
+OS: ?
