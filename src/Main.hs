@@ -18,7 +18,7 @@ import Text.ParserCombinators.ReadP
     , get
     , munch1
     , readP_to_S
-    , sepBy1
+    , sepBy
     , skipSpaces
     , (<++)
     )
@@ -53,10 +53,10 @@ data State = State
     , wait_stack   :: [Token]
     , output_stack :: [Token]
     , smap         :: Map String Token
+    , amap         :: Map String Token
     , imap         :: Map String Token
     , omap         :: Map String Token
     , qmap         :: Map String Token
-    , amap         :: Map String Token
     , emap         :: Map String Token
     }
 
@@ -113,19 +113,19 @@ permute_tokens idxs stk =
 
 get_map :: String -> State -> Maybe (Map String Token)
 get_map "SM" s = Just s.smap
+get_map "AM" s = Just s.amap
 get_map "IM" s = Just s.imap
 get_map "OM" s = Just s.omap
 get_map "QM" s = Just s.qmap
-get_map "AM" s = Just s.amap
 get_map "EM" s = Just s.emap
 get_map _    _ = Nothing
 
 set_map :: String -> Map String Token -> State -> State
 set_map "SM" m s = s { smap = m }
+set_map "AM" m s = s { amap = m }
 set_map "IM" m s = s { imap = m }
 set_map "OM" m s = s { omap = m }
 set_map "QM" m s = s { qmap = m }
-set_map "AM" m s = s { amap = m }
 set_map "EM" m s = s { emap = m }
 set_map _    _ s = s
 
@@ -281,7 +281,7 @@ perm_p :: ReadP Token
 perm_p = do
     _ <- char '('
     skipSpaces
-    nums <- sepBy1 (munch1 isDigit) (skipSpaces *> char ',' <* skipSpaces)
+    nums <- sepBy (munch1 isDigit) (skipSpaces *> char ',' <* skipSpaces)
     skipSpaces
     _ <- char ')'
     return (TPerm (map read nums))
@@ -379,7 +379,7 @@ classify_atom s
                , "PERMUTE", "SWAP", "LEFT", "RIGHT", "TOP", "BOTTOM"
                ] = TOp s
     | s `elem` [ "IS", "NS", "QS", "WS", "OS" ] = TStackId s
-    | s `elem` [ "SM", "IM", "OM", "QM", "AM", "EM" ] = TMapId s
+    | s `elem` [ "SM", "AM", "IM", "OM", "QM", "EM" ] = TMapId s
     | otherwise = TSym s
 
 atom_or_macro_p :: MacroEnv -> [String] -> [String] -> ReadP Token
@@ -521,6 +521,16 @@ concat_token tok = case tok of
     TMacroParam p       -> "@" ++ p
     TMacroSpliceParam p -> "#@" ++ p
 
+peano_depth :: Token -> Maybe Int
+peano_depth (TList [])  = Just 0
+peano_depth (TList [t]) = fmap (+ 1) (peano_depth t)
+peano_depth _           = Nothing
+
+show_arity :: Token -> String
+show_arity tok = case peano_depth tok of
+    Just n  -> show n
+    Nothing -> show_token tok
+
 show_im_om :: DisplayMode -> Token -> String
 show_im_om RawMode tok = show_token tok
 show_im_om ConcatMode tok = concat_token tok
@@ -555,10 +565,10 @@ print_state mode s = do
     putStrLn $ "Output Stack (OS):  " ++ show_stack s.output_stack
     putStrLn $ "-------------------- Maps [" ++ mode_tag ++ "] --------------------"
     putStrLn $ "SM (Sets):          " ++ show_map_v show_token s.smap
+    putStrLn $ "AM (Arities):       " ++ show_map_v show_arity s.amap
     putStrLn $ "IM (Restrictors):   " ++ show_map_v (show_im_om mode) s.imap
     putStrLn $ "OM (Scopes):        " ++ show_map_v (show_im_om mode) s.omap
     putStrLn $ "QM (Quantifiers):   " ++ show_map_v show_token s.qmap
-    putStrLn $ "AM (Arities):       " ++ show_map_v show_token s.amap
     putStrLn $ "EM (Environment):   " ++ show_map_v show_token s.emap
     putStrLn "======================================================="
 
@@ -598,10 +608,10 @@ initial_state = State
     , wait_stack   = []
     , output_stack = []
     , smap         = Map.empty
+    , amap         = Map.empty
     , imap         = Map.empty
     , omap         = Map.empty
     , qmap         = Map.empty
-    , amap         = Map.empty
     , emap         = Map.empty
     }
 
@@ -693,6 +703,6 @@ main :: IO ()
 main = do
     hSetBuffering stdout NoBuffering
     putStrLn "==============================================================="
-    putStrLn " SML (Refactored v2.0) Concatenative Semantic Deduction Engine"
+    putStrLn " SML (Refactored v2.1) Concatenative Semantic Deduction Engine"
     putStrLn "==============================================================="
     repl ConcatMode [] initial_state

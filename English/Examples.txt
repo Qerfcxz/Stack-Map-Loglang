@@ -13,18 +13,18 @@ Wait Stack (WS):
 Output Stack (OS):  3
 -------------------- Maps [Concat] --------------------
 SM (Sets):          [3 -> Ω]
+AM (Arities):       [3 -> 0]
 IM (Restrictors):   [3 -> ]
 OM (Scopes):        [3 -> exist(γ0,Obj,exist(γ1,Subj,exist(γ2,Pred,<α3,γ2,γ1,γ0>)))]
 QM (Quantifiers):   [3 -> []]
-AM (Arities):       [3 -> []]
 EM (Environment):   []
 =======================================================
 
-Notes: Tests the most basic binary transitive predicate sentence generation. Verifies SetMacro arity binding (AM), default existential quantifier fallback when no explicit quantifier is given (exist), and the basic flow in which OuterQuantMacro generates situation Ω, assembles the fixed-valence tuple <Ω, Pred, Subj, Obj>, and closes it into the host nuclear scope OM.
+Notes: Tests basic binary transitive clause generation. Verifies SetMacro arity binding (AM), default existential fallback ("exist") when no explicit quantifier is given, and the core OuterQuantMacro flow of creating situation Ω, assembling the fixed-valence tuple <Ω, Pred, Subj, Obj>, and closing it into the host's nuclear scope OM.
 
 2.
 Input:
-(QuantMacro Quant0) (SetMacro 0Macro Obj) (QuantMacro Quant1) (SetMacro 0Macro Subj1) (QuantMacro Quant2) (SetMacro 2Macro Pred1) (QuantMacro Quant3) (OuterQuantMacro 4Macro (4,1,2,3)) (QuantMacro Quant4) (SetMacro 0Macro Obj2) (QuantMacro Quant5) (SetMacro 0Macro Subj) (QuantMacro Quant6) (SetMacro 2Macro Pred2) (QuantMacro Quant7) (OuterQuantMacro 4Macro (3,1,2,4)) (QuantMacro Quant8) (SetMacro 0Macro Obj3) (QuantMacro Quant9) (SetMacro 0Macro Subj3) (QuantMacro Quant10) (SetMacro 2Macro Pred) (QuantMacro Quant11) (OuterQuantMacro 4Macro (2,1,3,4)) (OuterQuantMacro 4Macro (1,2,3,4))
+(QuantifierMacro Q0) (SetMacro 0Macro Obj) (QuantifierMacro Q1) (SetMacro 0Macro Subj1) (QuantifierMacro Q2) (SetMacro 2Macro Pred1) (QuantifierMacro Q3) (OuterQuantMacro 4Macro (4,1,2,3)) (QuantifierMacro Q4) (SetMacro 0Macro Obj2) (QuantifierMacro Q5) (SetMacro 0Macro Subj) (QuantifierMacro Q6) (SetMacro 2Macro Pred2) (QuantifierMacro Q7) (OuterQuantMacro 4Macro (3,1,2,4)) (QuantifierMacro Q8) (SetMacro 0Macro Obj3) (QuantifierMacro Q9) (SetMacro 0Macro Subj3) (QuantifierMacro Q10) (SetMacro 2Macro Pred) (QuantifierMacro Q11) (OuterQuantMacro 4Macro (2,1,3,4)) (OuterQuantMacro 4Macro (1,2,3,4))
 
 Program Output:
 ==================== Machine State ====================
@@ -35,18 +35,18 @@ Wait Stack (WS):
 Output Stack (OS):  12
 -------------------- Maps [Concat] --------------------
 SM (Sets):          [12 -> Ω]
+AM (Arities):       [12 -> 0]
 IM (Restrictors):   [12 -> ]
-OM (Scopes):        [12 -> Quant0(γ0,Obj,Quant1(γ1,Subj1,Quant2(γ2,Pred1,Quant3(γ3,Ω,<γ3,γ2,γ1,γ0>)))∧Quant5(γ5,Subj,Quant4(γ4,Obj2,Quant6(γ6,Pred2,Quant7(γ7,Ω,<γ7,γ6,γ5,γ4>)))∧Quant10(γ10,Pred,Quant8(γ8,Obj3,Quant9(γ9,Subj3,Quant11(γ11,Ω,<γ11,γ10,γ9,γ8>)))∧<α12,γ10,γ5,γ0>)))]
+OM (Scopes):        [12 -> Q0(γ0,Obj,Q1(γ1,Subj1,Q2(γ2,Pred1,Q3(γ3,Ω,<γ3,γ2,γ1,γ0>)))∧Q5(γ5,Subj,Q4(γ4,Obj2,Q6(γ6,Pred2,Q7(γ7,Ω,<γ7,γ6,γ5,γ4>)))∧Q10(γ10,Pred,Q8(γ8,Obj3,Q9(γ9,Subj3,Q11(γ11,Ω,<γ11,γ10,γ9,γ8>)))∧<α12,γ10,γ5,γ0>)))]
 QM (Quantifiers):   [12 -> []]
-AM (Arities):       [12 -> []]
 EM (Environment):   []
 =======================================================
 
-Notes: Tests explicit QuantMacro attachment (including quantifiers bound to each clausal situation Ω), conjunctive accumulation of multiple propositions in outer mode (joined by ∧ in OM), and the compositional capability of using different permutations to keep the object, subject, and predicate respectively as hosts to receive external modification.
+Notes: Tests explicit QuantifierMacro attachment (including quantifiers bound to each clause's situation Ω), outer-mode conjunctive accumulation of multiple propositions (joined by ∧ in OM), and using different permutations to keep the object, subject, and predicate respectively as hosts receiving external modification.
 
 3.
 Input:
-(QuantMacro Quant0) (SetMacro 0Macro Obj) (QuantMacro Quant1) (SetMacro 0Macro Subj1) (QuantMacro Quant2) (SetMacro 2Macro Pred1) (QuantMacro Quant3) (OuterQuantMacro 4Macro (4,1,2,3)) (QuantMacro Quant4) (SetMacro 0Macro Obj2) (QuantMacro Quant5) (SetMacro 0Macro Subj) (QuantMacro Quant6) (SetMacro 2Macro Pred2) (QuantMacro Quant7) (OuterQuantMacro 4Macro (3,1,2,4)) (QuantMacro Quant8) (SetMacro 0Macro Obj3) (QuantMacro Quant9) (SetMacro 0Macro Subj3) (QuantMacro Quant10) (SetMacro 2Macro Pred) (QuantMacro Quant11) (OuterQuantMacro 4Macro (2,1,3,4)) (InnerQuantMacro 4Macro (1,2,3,4))
+(QuantifierMacro Q0) (SetMacro 0Macro Obj) (QuantifierMacro Q1) (SetMacro 0Macro Subj1) (QuantifierMacro Q2) (SetMacro 2Macro Pred1) (QuantifierMacro Q3) (OuterQuantMacro 4Macro (4,1,2,3)) (QuantifierMacro Q4) (SetMacro 0Macro Obj2) (QuantifierMacro Q5) (SetMacro 0Macro Subj) (QuantifierMacro Q6) (SetMacro 2Macro Pred2) (QuantifierMacro Q7) (OuterQuantMacro 4Macro (3,1,2,4)) (QuantifierMacro Q8) (SetMacro 0Macro Obj3) (QuantifierMacro Q9) (SetMacro 0Macro Subj3) (QuantifierMacro Q10) (SetMacro 2Macro Pred) (QuantifierMacro Q11) (OuterQuantMacro 4Macro (2,1,3,4)) (InnerQuantMacro 4Macro (1,2,3,4))
 
 Program Output:
 ==================== Machine State ====================
@@ -57,18 +57,18 @@ Wait Stack (WS):
 Output Stack (OS):  12
 -------------------- Maps [Concat] --------------------
 SM (Sets):          [12 -> Ω]
-IM (Restrictors):   [12 -> Quant0(γ0,Obj,Quant1(γ1,Subj1,Quant2(γ2,Pred1,Quant3(γ3,Ω,<γ3,γ2,γ1,γ0>)))∧Quant5(γ5,Subj,Quant4(γ4,Obj2,Quant6(γ6,Pred2,Quant7(γ7,Ω,<γ7,γ6,γ5,γ4>)))∧Quant10(γ10,Pred,Quant8(γ8,Obj3,Quant9(γ9,Subj3,Quant11(γ11,Ω,<γ11,γ10,γ9,γ8>)))∧<α12,γ10,γ5,γ0>)))]
+AM (Arities):       [12 -> 0]
+IM (Restrictors):   [12 -> Q0(γ0,Obj,Q1(γ1,Subj1,Q2(γ2,Pred1,Q3(γ3,Ω,<γ3,γ2,γ1,γ0>)))∧Q5(γ5,Subj,Q4(γ4,Obj2,Q6(γ6,Pred2,Q7(γ7,Ω,<γ7,γ6,γ5,γ4>)))∧Q10(γ10,Pred,Q8(γ8,Obj3,Q9(γ9,Subj3,Q11(γ11,Ω,<γ11,γ10,γ9,γ8>)))∧<α12,γ10,γ5,γ0>)))]
 OM (Scopes):        [12 -> ]
 QM (Quantifiers):   [12 -> []]
-AM (Arities):       [12 -> []]
 EM (Environment):   []
 =======================================================
 
-Notes: Contrasts with Example 2 to test the domain-writing difference after replacing the outermost OuterQuantMacro with InnerQuantMacro—the construction process of the entire compound formula remains unchanged, but it is ultimately written into the restrictor IM (rather than OM) of top-level host 12, supporting subsequent embedding of this compound structure as a restrictive condition into a larger sentence.
+Notes: Contrasts with Example 2 to verify the domain-writing difference when replacing the outermost OuterQuantMacro with InnerQuantMacro—the construction of the entire composite formula is unchanged, but it is ultimately written into top-level host 12's restrictor IM (rather than OM), allowing the composite structure to serve as a restrictive condition inside a larger sentence.
 
 4.
 Input:
-(QuantMacro Quant0) (SetMacro 0Macro Obj) (QuantMacro Quant1) (SetMacro 0Macro Subj1) (QuantMacro Quant2) (SetMacro 2Macro Pred1) (QuantMacro Quant3) (InnerQuantMacro 4Macro (4,1,2,3)) (QuantMacro Quant4) (SetMacro 0Macro Obj2) (QuantMacro Quant5) (SetMacro 0Macro Subj) (QuantMacro Quant6) (SetMacro 2Macro Pred2) (QuantMacro Quant7) (InnerQuantMacro 4Macro (3,1,2,4)) (QuantMacro Quant8) (SetMacro 0Macro Obj3) (QuantMacro Quant9) (SetMacro 0Macro Subj3) (QuantMacro Quant10) (SetMacro 2Macro Pred) (QuantMacro Quant11) (InnerQuantMacro 4Macro (2,1,3,4)) (OuterQuantMacro 4Macro (1,2,3,4))
+(QuantifierMacro Q0) (SetMacro 0Macro Obj) (QuantifierMacro Q1) (SetMacro 0Macro Subj1) (QuantifierMacro Q2) (SetMacro 2Macro Pred1) (QuantifierMacro Q3) (InnerQuantMacro 4Macro (4,1,2,3)) (QuantifierMacro Q4) (SetMacro 0Macro Obj2) (QuantifierMacro Q5) (SetMacro 0Macro Subj) (QuantifierMacro Q6) (SetMacro 2Macro Pred2) (QuantifierMacro Q7) (InnerQuantMacro 4Macro (3,1,2,4)) (QuantifierMacro Q8) (SetMacro 0Macro Obj3) (QuantifierMacro Q9) (SetMacro 0Macro Subj3) (QuantifierMacro Q10) (SetMacro 2Macro Pred) (QuantifierMacro Q11) (InnerQuantMacro 4Macro (2,1,3,4)) (OuterQuantMacro 4Macro (1,2,3,4))
 
 Program Output:
 ==================== Machine State ====================
@@ -79,18 +79,18 @@ Wait Stack (WS):
 Output Stack (OS):  12
 -------------------- Maps [Concat] --------------------
 SM (Sets):          [12 -> Ω]
+AM (Arities):       [12 -> 0]
 IM (Restrictors):   [12 -> ]
-OM (Scopes):        [12 -> Quant0(γ0,{β0∈Obj|Quant1(γ1,Subj1,Quant2(γ2,Pred1,Quant3(γ3,Ω,<γ3,γ2,γ1,β0>)))},Quant5(γ5,{β5∈Subj|Quant4(γ4,Obj2,Quant6(γ6,Pred2,Quant7(γ7,Ω,<γ7,γ6,β5,γ4>)))},Quant10(γ10,{β10∈Pred|Quant8(γ8,Obj3,Quant9(γ9,Subj3,Quant11(γ11,Ω,<γ11,β10,γ9,γ8>)))},<α12,γ10,γ5,γ0>)))]
+OM (Scopes):        [12 -> Q0(γ0,{β0∈Obj|Q1(γ1,Subj1,Q2(γ2,Pred1,Q3(γ3,Ω,<γ3,γ2,γ1,β0>)))},Q5(γ5,{β5∈Subj|Q4(γ4,Obj2,Q6(γ6,Pred2,Q7(γ7,Ω,<γ7,γ6,β5,γ4>)))},Q10(γ10,{β10∈Pred|Q8(γ8,Obj3,Q9(γ9,Subj3,Q11(γ11,Ω,<γ11,β10,γ9,γ8>)))},<α12,γ10,γ5,γ0>)))]
 QM (Quantifiers):   [12 -> []]
-AM (Arities):       [12 -> []]
 EM (Environment):   []
 =======================================================
 
-Notes: Tests the relative clause mechanism (inner quantification forming restrictors). Verifies that after each clause writes its modifying conditions into the IM of the object, subject, and predicate respectively via InnerQuantMacro, outer quantifier closure automatically wraps IM into a restricted set {β∈S|...} and performs substitution of the open variable with inner variable β.
+Notes: Tests the relative clause mechanism (inner quantification forming restrictors). Verifies that after subclauses write modifying conditions via InnerQuantMacro into the IM of Obj, Subj, and Pred respectively, outer quantifier closure automatically wraps each IM into a restricted set {β∈S|...} and substitutes open variables α with inner variables β.
 
 5.
 Input:
-(QuantMacro Quant0) (SetMacro 0Macro Obj) (QuantMacro Quant1) (SetMacro 0Macro Subj1) (QuantMacro Quant2) (SetMacro 2Macro Pred1) (QuantMacro Quant3) (InnerQuantMacro 4Macro (4,1,2,3)) (QuantMacro Quant4) (SetMacro 0Macro Obj2) (QuantMacro Quant5) (SetMacro 0Macro Subj) (QuantMacro Quant6) (SetMacro 2Macro Pred2) (QuantMacro Quant7) (InnerQuantMacro 4Macro (3,1,2,4)) (QuantMacro Quant8) (SetMacro 0Macro Obj3) (QuantMacro Quant9) (SetMacro 0Macro Subj3) (QuantMacro Quant10) (SetMacro 2Macro Pred) (QuantMacro Quant11) (InnerQuantMacro 4Macro (2,1,3,4)) (InnerQuantMacro 4Macro (1,2,3,4))
+(QuantifierMacro Q0) (SetMacro 0Macro Obj) (QuantifierMacro Q1) (SetMacro 0Macro Subj1) (QuantifierMacro Q2) (SetMacro 2Macro Pred1) (QuantifierMacro Q3) (InnerQuantMacro 4Macro (4,1,2,3)) (QuantifierMacro Q4) (SetMacro 0Macro Obj2) (QuantifierMacro Q5) (SetMacro 0Macro Subj) (QuantifierMacro Q6) (SetMacro 2Macro Pred2) (QuantifierMacro Q7) (InnerQuantMacro 4Macro (3,1,2,4)) (QuantifierMacro Q8) (SetMacro 0Macro Obj3) (QuantifierMacro Q9) (SetMacro 0Macro Subj3) (QuantifierMacro Q10) (SetMacro 2Macro Pred) (QuantifierMacro Q11) (InnerQuantMacro 4Macro (2,1,3,4)) (InnerQuantMacro 4Macro (1,2,3,4))
 
 Program Output:
 ==================== Machine State ====================
@@ -101,18 +101,18 @@ Wait Stack (WS):
 Output Stack (OS):  12
 -------------------- Maps [Concat] --------------------
 SM (Sets):          [12 -> Ω]
-IM (Restrictors):   [12 -> Quant0(γ0,{β0∈Obj|Quant1(γ1,Subj1,Quant2(γ2,Pred1,Quant3(γ3,Ω,<γ3,γ2,γ1,β0>)))},Quant5(γ5,{β5∈Subj|Quant4(γ4,Obj2,Quant6(γ6,Pred2,Quant7(γ7,Ω,<γ7,γ6,β5,γ4>)))},Quant10(γ10,{β10∈Pred|Quant8(γ8,Obj3,Quant9(γ9,Subj3,Quant11(γ11,Ω,<γ11,β10,γ9,γ8>)))},<α12,γ10,γ5,γ0>)))]
+AM (Arities):       [12 -> 0]
+IM (Restrictors):   [12 -> Q0(γ0,{β0∈Obj|Q1(γ1,Subj1,Q2(γ2,Pred1,Q3(γ3,Ω,<γ3,γ2,γ1,β0>)))},Q5(γ5,{β5∈Subj|Q4(γ4,Obj2,Q6(γ6,Pred2,Q7(γ7,Ω,<γ7,γ6,β5,γ4>)))},Q10(γ10,{β10∈Pred|Q8(γ8,Obj3,Q9(γ9,Subj3,Q11(γ11,Ω,<γ11,β10,γ9,γ8>)))},<α12,γ10,γ5,γ0>)))]
 OM (Scopes):        [12 -> ]
 QM (Quantifiers):   [12 -> []]
-AM (Arities):       [12 -> []]
 EM (Environment):   []
 =======================================================
 
-Notes: Contrasts with Example 4 to test the combined effect of three-layer relative clauses with an all-inner outer mode. Clausal restrictor conditions are written into each argument's IM, and the outermost layer also uses InnerQuantMacro to write the entire sentence's restricted quantification result into the IM of top-level situation 12.
+Notes: Contrasts with Example 4 to test stacking three relative clauses with an outermost all-inner mode. Each subclause's restriction is written into its respective argument's IM, and the outermost layer also uses InnerQuantMacro to write the entire restricted quantification result into top-level situation 12's IM.
 
 6.
 Input:
-(SetMacro 0Macro Obj) (QuantMacro Quant1) ClearWriteMacro (QuantMacro Quant0) (SetMacro 0Macro S1) (QuantMacro Quant2) (VarWriteMacro Qerfcxz) SetWriteMacro (PropWriteMacro Qerfcxz) (SetMacro 0Macro S2) (QuantMacro Quant3) (SetMacro 0Macro S3) (QuantMacro Quant4) (SetMacro 3Macro R1) (QuantMacro Quant5) (InnerQuantMacro 5Macro (5,1,2,3,4)) (QuantMacro Quant6) (SetMacro 1Macro R2) (QuantMacro Quant7) RightPermMacro SideEffectTopPermMacro (OuterQuantMacro 2Macro (1,2)) (QuantMacro Quant8) (SetMacro 2Macro R3) (QuantMacro Quant9) (InnerQuantMacro 4Macro (4,1,2,3)) (QuantMacro Quant10) (SetMacro 0Macro S4) (QuantMacro Quant11) (SetMacro 2Macro R4) (QuantMacro Quant12) (OuterQuantMacro 4Macro (4,1,2,3)) (SetMacro 0Macro Subj) (SetMacro 2Macro Pred) (OuterQuantMacro 4Macro (1,2,3,4)) (SetMacro 1Macro R5) (InnerQuantMacro 3Macro (3,1,2))
+(SetMacro 0Macro Obj) (QuantifierMacro Q1) ClearWriteMacro (QuantifierMacro Q0) (SetMacro 0Macro S1) (QuantifierMacro Q2) (VarWriteMacro Qerfcxz) SetWriteMacro (PropWriteMacro Qerfcxz) (SetMacro 0Macro S2) (QuantifierMacro Q3) (SetMacro 0Macro S3) (QuantifierMacro Q4) (SetMacro 3Macro R1) (QuantifierMacro Q5) (InnerQuantMacro 5Macro (5,1,2,3,4)) (QuantifierMacro Q6) (SetMacro 1Macro R2) (QuantifierMacro Q7) RightPermMacro SideTopPermMacro (OuterQuantMacro 2Macro (1,2)) (QuantifierMacro Q8) (SetMacro 2Macro R3) (QuantifierMacro Q9) (InnerQuantMacro 4Macro (4,1,2,3)) (QuantifierMacro Q10) (SetMacro 0Macro S4) (QuantifierMacro Q11) (SetMacro 2Macro R4) (QuantifierMacro Q12) (OuterQuantMacro 4Macro (4,1,2,3)) (SetMacro 0Macro Subj) (SetMacro 2Macro Pred) (OuterQuantMacro 4Macro (1,2,3,4)) (SetMacro 1Macro R5) (InnerQuantMacro 3Macro (3,1,2))
 
 Program Output:
 ==================== Machine State ====================
@@ -123,23 +123,23 @@ Wait Stack (WS):
 Output Stack (OS):  15
 -------------------- Maps [Concat] --------------------
 SM (Sets):          [15 -> Ω]
+AM (Arities):       [15 -> 0]
 IM (Restrictors):   [15 -> exist(γ16,R5,exist(γ17,Ω,<γ17,γ16,α15>))]
-OM (Scopes):        [15 -> exist(γ0,{β0∈Obj|Quant1(γ1,{β1∈S1|Quant2(Qerfcxz,S2,Quant3(γ3,S3,Quant4(γ4,R1,Quant5(γ5,Ω,<γ5,γ4,γ3,Qerfcxz,β1>))))},Quant6(γ6,R2,Quant7(γ7,Ω,<γ7,γ6,γ1>))∧Quant8(γ8,R3,Quant9(γ9,Ω,<γ9,γ8,γ1,β0>)))},Quant10(γ10,S4,Quant11(γ11,R4,Quant12(γ12,Ω,<γ12,γ11,γ10,γ0>)))∧exist(γ13,Subj,exist(γ14,Pred,<α15,γ14,γ13,γ0>)))]
+OM (Scopes):        [15 -> exist(γ0,{β0∈Obj|Q1(γ1,{β1∈S1|Q2(Qerfcxz,S2,Q3(γ3,S3,Q4(γ4,R1,Q5(γ5,Ω,<γ5,γ4,γ3,Qerfcxz,β1>))))},Q6(γ6,R2,Q7(γ7,Ω,<γ7,γ6,γ1>))∧Q8(γ8,R3,Q9(γ9,Ω,<γ9,γ8,γ1,β0>)))},Q10(γ10,S4,Q11(γ11,R4,Q12(γ12,Ω,<γ12,γ11,γ10,γ0>)))∧exist(γ13,Subj,exist(γ14,Pred,<α15,γ14,γ13,γ0>)))]
 QM (Quantifiers):   [15 -> []]
-AM (Arities):       [15 -> []]
 EM (Environment):   []
 =======================================================
 
-Notes: Comprehensive stress test verifying five features in concert:
-(1) Multi-layered nested relative clauses (including cross-layer argument sharing and conjunction of multiple relations such as R2 and R3);
-(2) ClearWriteMacro isolating and resetting outer vs. inner quantifier state;
-(3) Coordination of PropWriteMacro, SetWriteMacro, VarWriteMacro, and QuantMacro writer pipelines (rewriting the inner variable to Qerfcxz);
-(4) RightPermMacro and SideEffectTopPermMacro dynamically rewriting the permutation and count of the subsequent OuterQuantMacro;
-(5) Appending an event-internal restrictor modifier (R5) to the already outer-quantified top-level situation 15 via InnerQuantMacro at the end of the sentence.
+Notes: Comprehensive stress test validating five features together:
+(1) Multi-level nested relative clauses (including cross-layer argument sharing and conjunction of multiple relations such as R2 and R3);
+(2) ClearWriteMacro isolating and resetting quantifier state between outer and inner layers;
+(3) Coordinated writer pipeline of PropWriteMacro, SetWriteMacro, VarWriteMacro, and QuantifierMacro (rewriting the inner variable to Qerfcxz);
+(4) Dynamic rewriting of permutation and count on a subsequent OuterQuantMacro via RightPermMacro and SideTopPermMacro;
+(5) Appending an event-internal restrictive modifier (R5) to the already outer-quantified top-level situation 15 at the end of the sentence via InnerQuantMacro.
 
 7.
 Input:
-(VarMacro a) (SetMacro 0Macro donkey) (VarMacro b) (SetMacro 0Macro farmer) (SetMacro 2Macro beat) (InnerQuantMacro 2Macro (1,2)) (VarMacro a) (VarMacro b) (SetMacro 2Macro own) (QuantMacro forall) (InnerQuantMacro 2Macro (1,2)) VarCloseMacro (QuantMacro forall) (VarMacro a) VarCloseMacro (QuantMacro forall) (VarMacro b) (SetMacro 2Macro imply) (OuterQuantMacro 6Macro (1,2,6,5,4,3))
+(PreVarMacro a) (SetMacro 0Macro donkey) (PreVarMacro b) (SetMacro 0Macro farmer) (SetMacro 2Macro beat) (InnerQuantMacro 2Macro (1,2)) (PreVarMacro a) (PreVarMacro b) (SetMacro 2Macro own) (QuantifierMacro forall) (InnerQuantMacro 2Macro (1,2)) VarCloseMacro (QuantifierMacro forall) (PreVarMacro a) VarCloseMacro (QuantifierMacro forall) (PreVarMacro b) (SetMacro 2Macro imply) (OuterQuantMacro 6Macro (1,2,6,5,4,3))
 
 Program Output:
 ==================== Machine State ====================
@@ -150,20 +150,20 @@ Wait Stack (WS):
 Output Stack (OS):  7
 -------------------- Maps [Concat] --------------------
 SM (Sets):          [7 -> Ω]
+AM (Arities):       [7 -> 0]
 IM (Restrictors):   [7 -> ]
 OM (Scopes):        [7 -> forall(γ1,farmer,forall(γ0,donkey,forall(γ5,{β5∈Ω|exist(γ4,own,<β5,γ4,γ1,γ0>)},exist(γ3,{β3∈Ω|exist(γ2,beat,<β3,γ2,γ1,γ0>)},exist(γ6,imply,<α7,γ6,γ5,γ3>)))))]
 QM (Quantifiers):   [7 -> []]
-AM (Arities):       [7 -> []]
 EM (Environment):   []
 =======================================================
 
 Notes:
-Expressed Semantics: This is a classic donkey sentence (conditional version). Its literal logical structure expresses: "For every farmer γ1, every donkey γ0, and every situation γ5 in which he owns that donkey, there exists a situation γ3 in which he beats that donkey (i.e., the owning situation implies the beating situation)," corresponding in natural language to "If a farmer owns a donkey, he beats it."
-Test Purpose: Verifies the cross-clausal variable anaphora mechanism—using VarMacro to temporarily remove "donkey" and "farmer" from QS and share them between the "own" and "beat" clauses via EM, then using VarCloseMacro together with the universal quantifier forall to return both to QS, and finally completing outermost universal closure together with the connective "imply".
+Intended semantics: A classic conditional donkey sentence whose literal logical structure expresses: "For every farmer γ1, every donkey γ0, and every situation γ5 in which he owns that donkey, there exists a situation γ3 in which he beats that donkey (i.e., the own-situation implies the beat-situation)," corresponding to the natural-language sentence "If a farmer owns a donkey, he beats it."
+Test objective: Verifies cross-clausal anaphora—temporarily removing "donkey" and "farmer" from QS via PreVarMacro and sharing them across the "own" and "beat" clauses via EM, then returning both to QS via VarCloseMacro paired with the universal quantifier forall, and finally completing outermost universal closure together with the connective "imply."
 
 8.
 Input:
-(SetMacro 0Macro donkey) (VarMacro a) (SetMacro 0Macro farmer) (SetMacro 2Macro own) (InnerQuantMacro 3Macro (3,1,2)) (VarMacro a) VarCloseMacro (VarMacro a) (SetMacro 2Macro beat) (InnerQuantMacro 4Macro (3,1,2,4)) (SetMacro 1Macro bad_tempered) (OuterQuantMacro 3Macro (1,2,3))
+(SetMacro 0Macro donkey) (PreVarMacro a) (SetMacro 0Macro farmer) (SetMacro 2Macro own) (InnerQuantMacro 3Macro (3,1,2)) (PreVarMacro a) VarCloseMacro (PreVarMacro a) (SetMacro 2Macro beat) (InnerQuantMacro 4Macro (3,1,2,4)) (SetMacro 1Macro bad_tempered) (OuterQuantMacro 3Macro (1,2,3))
 
 Program Output:
 ==================== Machine State ====================
@@ -174,13 +174,101 @@ Wait Stack (WS):
 Output Stack (OS):  7
 -------------------- Maps [Concat] --------------------
 SM (Sets):          [7 -> Ω]
+AM (Arities):       [7 -> 0]
 IM (Restrictors):   [7 -> ]
 OM (Scopes):        [7 -> exist(γ1,{β1∈farmer|exist(γ0,{β0∈donkey|exist(γ2,own,exist(γ3,Ω,<γ3,γ2,β1,β0>))},exist(γ4,beat,exist(γ5,Ω,<γ5,γ4,β1,γ0>)))},exist(γ6,bad_tempered,<α7,γ6,γ1>))]
 QM (Quantifiers):   [7 -> []]
-AM (Arities):       [7 -> []]
 EM (Environment):   []
 =======================================================
 
 Notes:
-Expressed Semantics: This is a nested-relative-clause version of a donkey sentence. Its logical structure expresses: "There exists a farmer γ1—such that there exists a donkey γ0 owned by him (i.e., {β0∈donkey | β1 own β0}), and there exists a situation in which he beats that donkey γ0—and this farmer γ1 is bad-tempered," corresponding in natural language to "There is a farmer who beats the donkey he owns who is bad-tempered" (or simply "A farmer who beats the donkey he owns is bad-tempered").
-Test Purpose: Verifies the ability to handle donkey anaphora within nested relative structures—letting the head noun "farmer" temporarily leave QS via VarMacro so that the inner layer first finishes wrapping the "farmer owns donkey" relative clause with "donkey" as host, then returning "farmer" to QS via VarCloseMacro as the host of the next relative layer to absorb "farmer beats that donkey", and finally receiving the predicate "bad_tempered" in the matrix clause.
+Intended semantics: A nested-relative donkey sentence whose logical structure expresses: "There exists a farmer γ1 such that there exists a donkey γ0 that he owns (i.e., {β0∈donkey | β1 own β0}), and there exists a situation in which he beats that donkey γ0—and this farmer γ1 is bad-tempered," corresponding to "A farmer who beats a donkey he owns is bad-tempered."
+Test objective: Verifies donkey-sentence anaphora inside nested relative clauses—temporarily removing the head noun "farmer" from QS with PreVarMacro so the inner layer first encapsulates the "farmer owns donkey" relative clause with "donkey" as host, then returning "farmer" to QS via VarCloseMacro to serve as the next relative-clause host absorbing "farmer beats this donkey," and finally receiving the main-clause predicate "bad_tempered."
+
+9.
+Input:
+(PreVarMacro a) (SetMacro 0Macro Obj) (PreVarMacro b) (SetMacro 0Macro Subj) (PreVarMacro c) (SetMacro 2Macro Pred) (QuantMacro 0Macro ()) VarQuantMacro (PreVarMacro c) VarQuantMacro (PreVarMacro b) VarQuantMacro (PreVarMacro a) OuterMergeMacro
+
+Program Output:
+==================== Machine State ====================
+Input Stack (IS):
+Num Stack (NS):     ... 9 8 7 6 5 4
+Quant Stack (QS):   3
+Wait Stack (WS):
+Output Stack (OS):  3
+-------------------- Maps [Concat] --------------------
+SM (Sets):          [3 -> Ω]
+AM (Arities):       [3 -> 0]
+IM (Restrictors):   [3 -> ]
+OM (Scopes):        [3 -> exist(γ0,Obj,exist(γ1,Subj,exist(γ2,Pred,<α3,γ2,γ1,γ0>)))]
+QM (Quantifiers):   [3 -> []]
+EM (Environment):   []
+=======================================================
+
+Notes: Tests the coordinated flow of decoupled formula construction, named quantification, and host scope merging. Obj, Subj, and Pred are parked in EM upon creation via PreVarMacro; (QuantMacro 0Macro ()) only generates situation 3 (Ω) and leaves the tuple <α3,α2,α1,α0>; three VarQuantMacro steps then quantify c, b, and a from inside out while clearing EM; finally OuterMergeMacro writes the formula into host 3's OM, yielding an output identical to Example 1.
+
+10.
+Input:
+(SetMacro 0Macro Obj) (PreVarMacro a) (SetMacro 0Macro Subj) (PreVarMacro b) (SetMacro 2Macro Pred) (PreVarMacro c) (QuantMacro 0Macro ()) VarQuantMacro (PreVarMacro c) VarQuantMacro (PreVarMacro b) VarQuantMacro (PreVarMacro a) InnerMergeMacro
+
+Program Output:
+==================== Machine State ====================
+Input Stack (IS):
+Num Stack (NS):     ... 9 8 7 6 5 4
+Quant Stack (QS):   0
+Wait Stack (WS):
+Output Stack (OS):  0
+-------------------- Maps [Concat] --------------------
+SM (Sets):          [0 -> Obj]
+AM (Arities):       [0 -> 0]
+IM (Restrictors):   [0 -> exist(γ1,Subj,exist(γ2,Pred,exist(γ3,Ω,<γ3,γ2,γ1,α0>)))]
+OM (Scopes):        [0 -> ]
+QM (Quantifiers):   [0 -> []]
+EM (Environment):   []
+=======================================================
+
+Notes: Contrasts with Example 9 to test step-by-step named quantification paired with InnerMergeMacro for building restrictive relative-clause conditions. Object 0 stays on QS as host, while Subj, Pred, and situation 3 created inside (QuantMacro 0Macro ()) (intercepted by PreVarMacro c on its left) enter EM in turn; VarQuantMacro then closes the subclause formula in order c, b, a, and InnerMergeMacro writes it into host 0's IM.
+
+11.
+Input:
+(PreVarMacro a) (SetMacro 0Macro donkey) (PreVarMacro b) (SetMacro 0Macro farmer) (SetMacro 2Macro beat) (InnerQuantMacro 2Macro (1,2)) (PostVarMacro c) (PreVarMacro a) (PreVarMacro b) (SetMacro 2Macro own) (QuantifierMacro forall) (InnerQuantMacro 2Macro (1,2)) (PostVarMacro d) (PreVarMacro e) (SetMacro 2Macro imply) (QuantMacro 0Macro ()) VarQuantMacro (PreVarMacro e) VarQuantMacro (PostVarMacro c) VarQuantMacro (PostVarMacro d) VarQuantMacro (QuantifierMacro forall) (PreVarMacro a) VarQuantMacro (QuantifierMacro forall) (PreVarMacro b) OuterMergeMacro
+
+Program Output:
+==================== Machine State ====================
+Input Stack (IS):
+Num Stack (NS):     ... 13 12 11 10 9 8
+Quant Stack (QS):   7
+Wait Stack (WS):
+Output Stack (OS):  7
+-------------------- Maps [Concat] --------------------
+SM (Sets):          [7 -> Ω]
+AM (Arities):       [7 -> 0]
+IM (Restrictors):   [7 -> ]
+OM (Scopes):        [7 -> forall(γ1,farmer,forall(γ0,donkey,forall(γ5,{β5∈Ω|exist(γ4,own,<β5,γ4,γ1,γ0>)},exist(γ3,{β3∈Ω|exist(γ2,beat,<β3,γ2,γ1,γ0>)},exist(γ6,imply,<α7,γ6,γ5,γ3>)))))]
+QM (Quantifiers):   [7 -> []]
+EM (Environment):   []
+=======================================================
+
+Notes: Contrasts with Example 7 to test eliminating high-arity permutation arithmetic in a donkey sentence using PostVarMacro and decoupled named quantification. The "beat" and "own" clauses are first closed locally with InnerQuantMacro, and PostVarMacro c and d pop both Ω situations from QS into EM; (QuantMacro 0Macro ()) then builds the atomic tuple for "imply" while keeping situation 7 on QS; VarQuantMacro paired with QuantifierMacro forall then closes all variables from inside out in the order e, c, d, a, b; finally OuterMergeMacro writes into OM[7], obtaining a result equivalent to Example 7 without computing any 6-element permutation.
+
+12.
+Input:
+(PreVarMacro a) (SetMacro 0Macro donkey) (PreVarMacro b) (SetMacro 0Macro farmer) (SetMacro 2Macro beat) (InnerQuantMacro 2Macro (1,2)) (PostVarMacro c) (PreVarMacro a) (PreVarMacro b) (SetMacro 2Macro own) (QuantifierMacro forall) (InnerQuantMacro 2Macro (1,2)) (PostVarMacro d) (SetMacro 2Macro imply) (SwapPermMacro) (TopPermMacro) (QuantMacro 1Macro (1)) VarQuantMacro (PostVarMacro c) VarQuantMacro (PostVarMacro d) VarQuantMacro (QuantifierMacro forall) (PreVarMacro a) VarQuantMacro (QuantifierMacro forall) (PreVarMacro b) OuterMergeMacro
+
+Program Output:
+==================== Machine State ====================
+Input Stack (IS):
+Num Stack (NS):     ... 13 12 11 10 9 8
+Quant Stack (QS):   7
+Wait Stack (WS):
+Output Stack (OS):  7
+-------------------- Maps [Concat] --------------------
+SM (Sets):          [7 -> Ω]
+AM (Arities):       [7 -> 0]
+IM (Restrictors):   [7 -> ]
+OM (Scopes):        [7 -> forall(γ1,farmer,forall(γ0,donkey,forall(γ5,{β5∈Ω|exist(γ4,own,<β5,γ4,γ1,γ0>)},exist(γ3,{β3∈Ω|exist(γ2,beat,<β3,γ2,γ1,γ0>)},exist(γ6,imply,<α7,γ6,γ5,γ3>)))))]
+QM (Quantifiers):   [7 -> []]
+EM (Environment):   []
+=======================================================
+
+Notes: Contrasts with Example 11 to test mixing QuantMacro (with permutation macros) and VarQuantMacro. Here no EM alias is created for the "imply" entity; instead, SwapPermMacro and TopPermMacro dynamically rewrite (QuantMacro 1Macro (1))'s permutation to (2,1), immediately popping and quantifying "imply" off QS after creating top-level situation 7 while leaving 7 on QS; VarQuantMacro then closes c, d, a, and b by name and OuterMergeMacro writes into OM[7], producing the exact same result.

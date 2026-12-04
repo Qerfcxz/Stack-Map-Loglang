@@ -1,67 +1,73 @@
 ================================================================================
-SML 2.0 Macro Definitions and Functional Specification Template
+SML 2.1 Macro Definitions & Function Reference Template
 ================================================================================
 
-[Macro Definition Source Code (Direct Program Input)]
+[Macro Definition Source Block (Ready for Direct Program Input)]
 
 WaitMacro:=[WS,BACK,!]
 ExecMacro:=[IS,BACK,!]
 ApplyMacro:=[APPLY,!]
 ApplyExecMacro:=[#ApplyMacro,#ExecMacro]
 SubstMacro:=[λA.λB.λC.[C,A,B,ABSTRACT,!,#ApplyMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
-DiscardMacro:=[λA.[],#ApplyExecMacro]
+DropMacro:=[λA.[],#ApplyExecMacro]
 CopyMacro:=[λA.[A,A],#ApplyExecMacro]
-CondMacro:=[λA.λB.λC.[C,B,λD.λE.λF.[E,F,"TRUE"],λD.λE.λF.[E,F,"TRUE"],λD.λE.λF.[A],λD.λE.λF.["TRUE"],ELIMINATE,!,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#DiscardMacro,#DiscardMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
+CondMacro:=[λA.λB.λC.[C,B,λD.λE.λF.[E,F,"TRUE"],λD.λE.λF.[E,F,"TRUE"],λD.λE.λF.[A],λD.λE.λF.["TRUE"],ELIMINATE,!,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#DropMacro,#DropMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
 CondExecMacro:=[#CondMacro,#ExecMacro]
-EqualMacro:=[λA.λB.["FALSE","TRUE",λC.λD.λE.[D,E,A],λC.λD.λE.[D,E,A],λC.λD.λE.[B],λC.λD.λE.[A],ELIMINATE,!,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#DiscardMacro,#DiscardMacro],#ApplyExecMacro,#ApplyExecMacro]
+EqMacro:=[λA.λB.["FALSE","TRUE",λC.λD.λE.[D,E,A],λC.λD.λE.[D,E,A],λC.λD.λE.[B],λC.λD.λE.[A],ELIMINATE,!,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#DropMacro,#DropMacro],#ApplyExecMacro,#ApplyExecMacro]
 CondRepeatMacro:=[λA.λB.λC.[[],[B,#ExecMacro,B,A,A,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],C,#CondExecMacro],λA.λB.λC.[[],[B,#ExecMacro,B,A,A,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],C,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
-CountExecMacro:=[λA.["TRUE",[λB.[[A,#ExecMacro,B,#ExecMacro,"TRUE"],["FALSE"],B,[],#EqualMacro,#CondExecMacro],#ApplyExecMacro]],#ApplyExecMacro]
+CountExecMacro:=[λA.["TRUE",[λB.[[A,#ExecMacro,B,#ExecMacro,"TRUE"],["FALSE"],B,[],#EqMacro,#CondExecMacro],#ApplyExecMacro]],#ApplyExecMacro]
 CountRepeatMacro:=[#CountExecMacro,#CondRepeatMacro]
-EmptyStackCheckMacro:=[λA.[A,GET,!,λB.[[B,A,BACK,!,"FALSE"],[#DiscardMacro,#DiscardMacro,"TRUE"],B,?,#EqualMacro,#CondExecMacro],#ApplyExecMacro],#ApplyExecMacro]
-MapCheckMacro:=[λA.λB.[B,A,LOOKUP,!,λC.[["TRUE"],[#DiscardMacro,#DiscardMacro,#DiscardMacro,"FALSE"],C,?,#EqualMacro,#CondExecMacro],#ApplyExecMacro],#ApplyExecMacro,#ApplyExecMacro]
+EmptyStackCheckMacro:=[λA.[A,GET,!,λB.[[B,A,BACK,!,"FALSE"],[#DropMacro,#DropMacro,"TRUE"],B,?,#EqMacro,#CondExecMacro],#ApplyExecMacro],#ApplyExecMacro]
+MapCheckMacro:=[λA.λB.[B,A,LOOKUP,!,λC.[["TRUE"],[#DropMacro,#DropMacro,#DropMacro,"FALSE"],C,?,#EqMacro,#CondExecMacro],#ApplyExecMacro],#ApplyExecMacro,#ApplyExecMacro]
 SpliceExprMacro:=[λA.λB.[A,B,SPLICE,!],#ApplyExecMacro,#ApplyExecMacro]
 OpenVarExprMacro:=[λA.["α",A,#SpliceExprMacro],#ApplyExecMacro]
 InnerVarExprMacro:=[λA.["β",A,#SpliceExprMacro],#ApplyExecMacro]
 OuterVarExprMacro:=[λA.["γ",A,#SpliceExprMacro],#ApplyExecMacro]
-ConjExprMacro:=[λA.λB.[[[[A,"∧",B]],[A],B,[],#EqualMacro,#CondExecMacro],[B],A,[],#EqualMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro]
-SetExprMacro:=[λA.λB.λC.[[A,#InnerVarExprMacro,A,#OpenVarExprMacro,λD.λE.[E,D,C,#SubstMacro,λF.["{",E,"∈",B,"|",F,"}"],#ApplyMacro],#ApplyExecMacro,#ApplyExecMacro],[B],C,[],#EqualMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
+ConjExprMacro:=[λA.λB.[[[[A,"∧",B]],[A],B,[],#EqMacro,#CondExecMacro],[B],A,[],#EqMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro]
+SetExprMacro:=[λA.λB.λC.[[A,#InnerVarExprMacro,A,#OpenVarExprMacro,λD.λE.[E,D,C,#SubstMacro,λF.["{",E,"∈",B,"|",F,"}"],#ApplyMacro],#ApplyExecMacro,#ApplyExecMacro],[B],C,[],#EqMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
 GenQuantExprMacro:=[λA.λB.λC.λD.[D,"(",A,",",B,",",C,")"],#ApplyMacro,#ApplyMacro,#ApplyMacro,#ApplyMacro]
 QuantExprMacro:=[λA.λB.λC.λD.[A,#OuterVarExprMacro,A,#OpenVarExprMacro,λE.λF.[D,F,E,C,#SubstMacro,B,F,#GenQuantExprMacro],#ApplyExecMacro,#ApplyExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
 PreRelExprMacro:=[λA.λB.[B,#OpenVarExprMacro,A,#OpenVarExprMacro,λC.λD.["<",D,",",C],#ApplyMacro,#ApplyMacro],#ApplyExecMacro,#ApplyExecMacro]
 MidRelExprMacro:=[λA.λB.[B,#OpenVarExprMacro,λC.[A,",",C],#ApplyMacro],#ApplyExecMacro,#ApplyExecMacro]
 PostRelExprMacro:=[λA.[A,">"],#ApplyMacro]
-AndOpMacro:=[λA.λB.["FALSE",B,A,#CondMacro],#ApplyExecMacro,#ApplyExecMacro]
-OrOpMacro:=[λA.λB.[B,"TRUE",A,#CondMacro],#ApplyExecMacro,#ApplyExecMacro]
-NotOpMacro:=[λA.["TRUE","FALSE",A,#CondMacro],#ApplyExecMacro]
-BindMacro:=[[WS,GET,!,#CopyMacro,WS,BACK,!,#ExecMacro],DiscardMacro,WS,#EmptyStackCheckMacro,#CondExecMacro]
-MatchMacro:=[λA.λB.λC.λD.[[D,C,#ExecMacro],[WS,GET,!,#DiscardMacro,B,#ExecMacro],D,A,#EqualMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
-MatchBindMacro:=[λA.λB.λC.λD.[[D,C,#ExecMacro],[WS,GET,!,#DiscardMacro,B,#ExecMacro,D,#BindMacro],D,A,#EqualMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
-ListMatchMacro:=[λA.λB.λC.λD.[[D,C,#ExecMacro],[WS,GET,!,#DiscardMacro,B,#ExecMacro],[],A,#ExecMacro,"FALSE","TRUE",[λE.λF.[[E,F,D,#EqualMacro,#OrOpMacro,"TRUE"],[E,"FALSE"],F,[],#EqualMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro],#CondRepeatMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
-ListMatchBindMacro:=[λA.λB.λC.λD.[[D,C,#ExecMacro],[WS,GET,!,#DiscardMacro,B,#ExecMacro,D,#BindMacro],[],A,#ExecMacro,"FALSE","TRUE",[λE.λF.[[E,F,D,#EqualMacro,#OrOpMacro,"TRUE"],[E,"FALSE"],F,[],#EqualMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro],#CondRepeatMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
-SetGenMacro:=[NS,GET,!,λA.λB.λC.[A,QS,BACK,!,B,A,SM,INSERT,!,[],A,IM,INSERT,!,[],A,OM,INSERT,!,[],A,QM,INSERT,!,C,A,AM,INSERT,!,A],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
+ConjOpMacro:=[λA.λB.["FALSE",B,A,#CondMacro],#ApplyExecMacro,#ApplyExecMacro]
+DisjOpMacro:=[λA.λB.[B,"TRUE",A,#CondMacro],#ApplyExecMacro,#ApplyExecMacro]
+NegOpMacro:=[λA.["TRUE","FALSE",A,#CondMacro],#ApplyExecMacro]
+BindMacro:=[[WS,GET,!,#CopyMacro,WS,BACK,!,#ExecMacro],DropMacro,WS,#EmptyStackCheckMacro,#CondExecMacro]
+MatchMacro:=[λA.λB.λC.λD.[[D,C,#ExecMacro],[WS,GET,!,#DropMacro,B,#ExecMacro],D,A,#EqMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
+MatchBindMacro:=[λA.λB.λC.λD.[[D,C,#ExecMacro],[WS,GET,!,#DropMacro,B,#ExecMacro,D,#BindMacro],D,A,#EqMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
+ListMatchMacro:=[λA.λB.λC.λD.[[D,C,#ExecMacro],[WS,GET,!,#DropMacro,B,#ExecMacro],[],A,#ExecMacro,"FALSE","TRUE",[λE.λF.[[E,F,D,#EqMacro,#DisjOpMacro,"TRUE"],[E,"FALSE"],F,[],#EqMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro],#CondRepeatMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
+ListMatchBindMacro:=[λA.λB.λC.λD.[[D,C,#ExecMacro],[WS,GET,!,#DropMacro,B,#ExecMacro,D,#BindMacro],[],A,#ExecMacro,"FALSE","TRUE",[λE.λF.[[E,F,D,#EqMacro,#DisjOpMacro,"TRUE"],[E,"FALSE"],F,[],#EqMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro],#CondRepeatMacro,#CondExecMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
+SetGenMacro:=[NS,GET,!,λA.λB.λC.[A,QS,BACK,!,B,A,SM,INSERT,!,C,A,AM,INSERT,!,[],A,IM,INSERT,!,[],A,OM,INSERT,!,[],A,QM,INSERT,!,A],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro]
 SetMacro count set:=[@count,@set,#SetGenMacro,"SET_TYPE",#BindMacro]
-FallbackQuantExecMacro:=[λA.[A,[λB.λC.λD.["exist",D,C,B,#QuantExprMacro,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],A,[],#EqualMacro,#CondExecMacro],#ApplyExecMacro]
-QuantExecMacro:=[QS,GET,!,λA.[A,OM,LOOKUP,!,#ConjExprMacro,A,IM,LOOKUP,!,A,SM,LOOKUP,!,A,#SetExprMacro,A,A,QM,LOOKUP,!,#FallbackQuantExecMacro,#DiscardMacro,#DiscardMacro,#DiscardMacro,A,QM,DELETE,!,A,SM,DELETE,!,A,IM,DELETE,!,A,OM,DELETE,!,A,AM,DELETE,!],#ApplyExecMacro]
+FallbackQuantExecMacro:=[λA.[A,[λB.λC.λD.["exist",D,C,B,#QuantExprMacro,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],A,[],#EqMacro,#CondExecMacro],#ApplyExecMacro]
+QuantExecMacro:=[λA.[A,OM,LOOKUP,!,#ConjExprMacro,A,IM,LOOKUP,!,A,SM,LOOKUP,!,A,#SetExprMacro,A,A,QM,LOOKUP,!,#FallbackQuantExecMacro,#DropMacro,#DropMacro,#DropMacro,A,SM,DELETE,!,A,AM,DELETE,!,A,IM,DELETE,!,A,OM,DELETE,!,A,QM,DELETE,!],#ApplyExecMacro]
 RelGenMacro:=[λA.[[],"Ω",#SetGenMacro,"SET_TYPE",#BindMacro,A,#PreRelExprMacro,A,AM,LOOKUP,!,MidRelExprMacro,#CountRepeatMacro,#PostRelExprMacro],#ApplyExecMacro]
-InnerQuantMacro count perm:=[@count,#ExecMacro,@perm,"PERMUTE_TYPE",#BindMacro,λA.λB.[#RelGenMacro,λC.[A,QS,PERMUTE,!,QS,GET,!,λD.[C,B,QuantExecMacro,#CountRepeatMacro,D,IM,LOOKUP,!,#ConjExprMacro,D,IM,INSERT,!,D,QS,BACK,!,D],#ApplyExecMacro],#ApplyExecMacro],#ApplyExecMacro,#ApplyExecMacro]
-OuterQuantMacro count perm:=[@count,#ExecMacro,@perm,"PERMUTE_TYPE",#BindMacro,λA.λB.[#RelGenMacro,λC.[A,QS,PERMUTE,!,QS,GET,!,λD.[C,B,QuantExecMacro,#CountRepeatMacro,D,OM,LOOKUP,!,#ConjExprMacro,D,OM,INSERT,!,D,QS,BACK,!,D],#ApplyExecMacro],#ApplyExecMacro],#ApplyExecMacro,#ApplyExecMacro]
-VarMacro var:=[[[DiscardMacro,[λA.[QS,GET,!,λB.[B,@var,EM,INSERT,!,@var,B,EM,INSERT,!],#ApplyExecMacro,A],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchBindMacro],#WaitMacro],[@var,EM,LOOKUP,!,"SET_TYPE",#BindMacro],@var,EM,#MapCheckMacro,#CondExecMacro]
-VarCloseMacro:=[[DiscardMacro,[λA.[A,QS,BACK,!,A,EM,LOOKUP,!,λB.[A,EM,DELETE,!,B,EM,DELETE,!],#ApplyExecMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
-SwapPermMacro:=[[DiscardMacro,[λA.λB.[B,A,SWAP,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
-LeftPermMacro:=[[DiscardMacro,[λA.λB.[B,A,LEFT,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
-RightPermMacro:=[[DiscardMacro,[λA.λB.[B,A,RIGHT,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
-TopPermMacro:=[[DiscardMacro,[λA.λB.[B,A,TOP,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
-BottomPermMacro:=[[DiscardMacro,[λA.λB.[B,A,BOTTOM,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
-SideEffectTopPermMacro:=[[DiscardMacro,[λA.λB.[[B],A,TOP,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
-SideEffectBottomPermMacro:=[[DiscardMacro,[λA.λB.[[B],A,BOTTOM,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
-WriteSpliceMacro:=[λA.λB.[A,QM,LOOKUP,!,λC.[C,#ExecMacro,B,#ExecMacro],#ApplyMacro,A,QM,INSERT,!],#ApplyExecMacro,#ApplyExecMacro]
-QuantKernelMacro:=[λA.[λB.λC.λD.[A,D,C,B,#QuantExprMacro,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],#ApplyMacro]
-QuantWriteKernelMacro:=[λA.[λB.λC.λD.[λE.λF.λG.[A,G,F,E,#GenQuantExprMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],#ApplyMacro]
-QuantMacro quant:=[[[DiscardMacro,[λA.[@quant,#QuantWriteKernelMacro,A,#WriteSpliceMacro,A,"WRITE_TYPE",#BindMacro],#ApplyExecMacro],"WRITE_TYPE",#MatchMacro],[λA.[@quant,#QuantKernelMacro,A,QM,INSERT,!,A],#ApplyExecMacro],"SET_TYPE",#MatchBindMacro],#WaitMacro]
-PropWriteMacro var:=[[DiscardMacro,[λA.[[λB.λC.λD.[@var,B,#OpenVarExprMacro,D,#SubstMacro,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],A,#WriteSpliceMacro,A,"WRITE_TYPE",#BindMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
-SetWriteMacro:=[[DiscardMacro,[λA.[[λB.λC.λD.[C,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],A,#WriteSpliceMacro,A,"WRITE_TYPE",#BindMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
-VarWriteMacro var:=[[DiscardMacro,[λA.[[λB.λC.λD.[@var,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],A,#WriteSpliceMacro,A,"WRITE_TYPE",#BindMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
-ClearWriteMacro:=[[DiscardMacro,[λA.[[],A,QM,INSERT,!,A,"SET_TYPE",#BindMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
+MergeMacro:=[λA.λB.[B,A,LOOKUP,!,#ConjExprMacro,B,A,INSERT,!],#ApplyExecMacro,#ApplyExecMacro]
+InnerMergeMacro:=[QS,GET,!,λA.[A,QS,BACK,!,A,IM,#MergeMacro,A],#ApplyExecMacro]
+OuterMergeMacro:=[QS,GET,!,λA.[A,QS,BACK,!,A,OM,#MergeMacro,A],#ApplyExecMacro]
+QuantMacro count perm:=[@count,@perm,"PERMUTE_TYPE",#BindMacro,λA.λB.[#RelGenMacro,λC.[A,QS,PERMUTE,!,C,B,[QS,GET,!,#QuantExecMacro],#CountRepeatMacro],#ApplyExecMacro],#ApplyExecMacro,#ApplyExecMacro]
+InnerQuantMacro count perm:=[@count,#ExecMacro,@perm,"PERMUTE_TYPE",#BindMacro,λA.λB.[#RelGenMacro,λC.[A,QS,PERMUTE,!,QS,GET,!,λD.[C,B,[QS,GET,!,#QuantExecMacro],#CountRepeatMacro,D,IM,#MergeMacro,D,QS,BACK,!,D],#ApplyExecMacro],#ApplyExecMacro],#ApplyExecMacro,#ApplyExecMacro]
+OuterQuantMacro count perm:=[@count,#ExecMacro,@perm,"PERMUTE_TYPE",#BindMacro,λA.λB.[#RelGenMacro,λC.[A,QS,PERMUTE,!,QS,GET,!,λD.[C,B,[QS,GET,!,#QuantExecMacro],#CountRepeatMacro,D,OM,#MergeMacro,D,QS,BACK,!,D],#ApplyExecMacro],#ApplyExecMacro],#ApplyExecMacro,#ApplyExecMacro]
+PreVarMacro var:=[[[DropMacro,[λA.[QS,GET,!,λB.[B,@var,EM,INSERT,!,@var,B,EM,INSERT,!],#ApplyExecMacro,A],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchBindMacro],#WaitMacro],[@var,EM,LOOKUP,!,"SET_TYPE",#BindMacro],@var,EM,#MapCheckMacro,#CondExecMacro]
+PostVarMacro var:=[[QS,GET,!,λA.[A,@var,EM,INSERT,!,@var,A,EM,INSERT,!],#ApplyExecMacro],[@var,EM,LOOKUP,!,"SET_TYPE",#BindMacro],@var,EM,#MapCheckMacro,#CondExecMacro]
+VarCloseMacro:=[[DropMacro,[λA.[A,QS,BACK,!,A,EM,LOOKUP,!,λB.[A,EM,DELETE,!,B,EM,DELETE,!],#ApplyExecMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
+VarQuantMacro:=[[DropMacro,[λA.[A,#QuantExecMacro,A,EM,LOOKUP,!,λB.[A,EM,DELETE,!,B,EM,DELETE,!],#ApplyExecMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
+SwapPermMacro:=[[DropMacro,[λA.λB.[B,A,SWAP,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
+LeftPermMacro:=[[DropMacro,[λA.λB.[B,A,LEFT,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
+RightPermMacro:=[[DropMacro,[λA.λB.[B,A,RIGHT,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
+TopPermMacro:=[[DropMacro,[λA.λB.[B,A,TOP,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
+BottomPermMacro:=[[DropMacro,[λA.λB.[B,A,BOTTOM,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
+SideTopPermMacro:=[[DropMacro,[λA.λB.[[B],A,TOP,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
+SideBottomPermMacro:=[[DropMacro,[λA.λB.[[B],A,BOTTOM,!],#ApplyExecMacro,#ApplyExecMacro],"PERMUTE_TYPE",#MatchBindMacro],#WaitMacro]
+WriteConcatMacro:=[λA.λB.[A,QM,LOOKUP,!,λC.[C,#ExecMacro,B,#ExecMacro],#ApplyMacro,A,QM,INSERT,!],#ApplyExecMacro,#ApplyExecMacro]
+QuantifierCoreMacro:=[λA.[λB.λC.λD.[A,D,C,B,#QuantExprMacro,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],#ApplyMacro]
+QuantifierWriteCoreMacro:=[λA.[λB.λC.λD.[λE.λF.λG.[A,G,F,E,#GenQuantExprMacro],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],#ApplyMacro]
+QuantifierMacro quant:=[[[DropMacro,[λA.[@quant,#QuantifierWriteCoreMacro,A,#WriteConcatMacro,A,"WRITE_TYPE",#BindMacro],#ApplyExecMacro],"WRITE_TYPE",#MatchMacro],[λA.[@quant,#QuantifierCoreMacro,A,QM,INSERT,!,A],#ApplyExecMacro],"SET_TYPE",#MatchBindMacro],#WaitMacro]
+PropWriteMacro var:=[[DropMacro,[λA.[[λB.λC.λD.[@var,B,#OpenVarExprMacro,D,#SubstMacro,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],A,#WriteConcatMacro,A,"WRITE_TYPE",#BindMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
+VarWriteMacro var:=[[DropMacro,[λA.[[λB.λC.λD.[@var,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],A,#WriteConcatMacro,A,"WRITE_TYPE",#BindMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
+SetWriteMacro:=[[DropMacro,[λA.[[λB.λC.λD.[C,D,C,B],#ApplyExecMacro,#ApplyExecMacro,#ApplyExecMacro],A,#WriteConcatMacro,A,"WRITE_TYPE",#BindMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
+ClearWriteMacro:=[[DropMacro,[λA.[[],A,QM,INSERT,!,A,"SET_TYPE",#BindMacro],#ApplyExecMacro],["SET_TYPE","WRITE_TYPE"],#ListMatchMacro],#WaitMacro]
 0Macro:=[]
 1Macro:=[0Macro]
 2Macro:=[1Macro]
@@ -74,35 +80,35 @@ ClearWriteMacro:=[[DiscardMacro,[λA.[[],A,QM,INSERT,!,A,"SET_TYPE",#BindMacro],
 9Macro:=[8Macro]
 
 ================================================================================
-Macro Syntax Conventions and Notation
+Macro Syntax Conventions & Notation
 ================================================================================
 
 1. Macro Invocation and Expansion Conventions:
-   - Macro definitions follow the format `MacroName [param1 param2 ...]:=MacroBody`.
-   - `@paramName`: denotes a macro parameter placeholder. During expansion, it is
-     replaced sequentially by the arguments passed at the call site (e.g., `@count`
-     and `@set` in `SetMacro count set`).
-   - `#MacroName`: indicates that inside the definition list, the **outermost `[]`
-     of that macro is stripped**, and its inner elements are spliced directly into
-     the current list position (without `#`, the outer `[]` is preserved as a single
-     nested list item; the same applies to `#(list)` written directly inside a
-     macro body).
+   - Macro definitions follow the format `MacroName [param1 param2 ...]:=body`.
+   - `@param`: Represents a macro parameter placeholder. Upon expansion, it is
+     substituted in order by the arguments passed at the call site (e.g.,
+     `@count` and `@set` in `SetMacro count set`).
+   - `#MacroName`: Indicates **stripping the outermost `[]`** of that macro
+     inside a definition list and splicing its inner elements directly into the
+     current list position (without `#`, the outer `[]` is preserved as a single
+     nested list item; `#(list)` written directly inside a macro body behaves
+     similarly).
 
-2. Rule Notation Conventions Below (following Rule Set style):
-   - All stacks have their **right end as the top**; stacks and maps not mentioned
+2. Rule Notation Conventions Below (Following RuleSet.txt):
+   - All stacks have their **top at the right end**; unmentioned stacks and maps
      remain unchanged by default.
-   - Simple macros use the `Pre-state => Post-state` rule form to intuitively show
-     their net effect.
-   - Complex macros involving branching recursion, multi-round loops, or batches of
-     map operations are described in prose specifying their input conditions,
+   - Simple macros are shown intuitively as `Pre-State => Post-State` rules
+     indicating their net effect;
+   - Complex macros involving branching recursion, multi-round loops, or batches
+     of map operations are described in prose specifying their preconditions,
      execution flow, and output effects.
 
 ================================================================================
-Item-by-Item Description of Macro Functions
+Item-by-Item Macro Descriptions
 ================================================================================
 
 --------------------------------------------------------------------------------
-I. Basic Stack Operations, λ-Calculus, and Control Flow Macros
+I. Basic Stack Operations, λ-Calculus, and Control-Flow Macros
 --------------------------------------------------------------------------------
 
 1. WaitMacro
@@ -120,7 +126,8 @@ OS: A
 =>
 IS: A
 OS:
-(Note: If A is a list, placing it back onto IS causes it to be unpacked and executed in the next Start Rule round; if A is [], it is simply cleared.)
+(Note: If A is a list, putting it back onto IS unpacks and executes it in the
+next Start Rule; if A is [], it is simply cleared.)
 
 3. ApplyMacro
 IS: ApplyMacro
@@ -142,10 +149,11 @@ OS: X Y Z
 =>
 IS:
 OS: Z[Y:=X]
-(Note: Implemented by first applying ABSTRACT to Z with symbol name Y, then APPLY with X, thereby substituting free variable Y with X in Z.)
+(Note: Performs capture-avoiding substitution of free symbol Y with X inside Z
+by applying ABSTRACT to Z and symbol name Y, then APPLYing X.)
 
-6. DiscardMacro
-IS: DiscardMacro
+6. DropMacro
+IS: DropMacro
 OS: A
 =>
 IS:
@@ -164,7 +172,7 @@ OS: C B A
 =>
 IS:
 OS: (if A=="TRUE" then B else C)
-(Note: A is the condition at the top of the stack; B is selected when A is "TRUE", otherwise C.)
+(Note: A is the condition on top of OS; selects B when A=="TRUE", else C.)
 
 9. CondExecMacro
 IS: CondExecMacro
@@ -173,28 +181,38 @@ OS: C B A
 IS: (if A=="TRUE" then B else C)
 OS:
 
-10. EqualMacro
-IS: EqualMacro
+10. EqMacro
+IS: EqMacro
 OS: B A
 =>
 IS:
 OS: (if A==B then "TRUE" else "FALSE")
-(Note: Internally uses ELIMINATE for comparison; λ-expressions are compared modulo α-equivalence.)
+(Note: Internally checks equality via ELIMINATE, comparing λ-expressions up to
+α-equivalence.)
 
 11. CondRepeatMacro
-- Function: Loop control combinator. Expects OS to have loop body B and initial condition C pushed at the top (IS: CondRepeatMacro / OS: C B).
-- Flow: As long as condition C equals "TRUE", executes loop body B once (requiring B to leave a new "TRUE" or "FALSE" on top of OS after execution as the criterion for the next iteration), then recursively invokes itself until the condition is no longer "TRUE".
+- Purpose: Loop control combinator. Expects loop body B and initial condition C
+  on top of OS in order (IS: CondRepeatMacro / OS: C B).
+- Flow: While condition C equals "TRUE", executes loop body B once (requiring B
+  to leave a new "TRUE" or "FALSE" on top of OS for the next iteration's check),
+  then recursively invokes itself until the condition is no longer "TRUE".
 
 12. CountExecMacro
-- Function: Provides a counter-stepping wrapper based on nested list depth for "CondRepeatMacro".
-- Flow: Consumes the loop body A at the top of OS, and pushes the initial condition "TRUE" along with the stepping function onto OS. At each step, pops a number-macro list B (e.g., 3Macro = [[[]]]) from OS: if B is [] (0Macro), returns "FALSE" to terminate the loop; otherwise executes A once, then strips one wrapper layer from B via ExecMacro (decrementing the count by 1), puts it back on OS, and returns "TRUE" to continue to the next round.
+- Purpose: Provides a counter-step wrapper based on nested list depth for
+  CondRepeatMacro.
+- Flow: Consumes loop body A from top of OS and pushes initial condition "TRUE"
+  along with a step function. On each step, pops a numeral-macro list B (e.g.,
+  3Macro = [[[]]]): if B is [] (0Macro), returns "FALSE" to terminate the loop;
+  otherwise executes A once, peels one wrapper layer off B via ExecMacro
+  (decrementing the count by 1) back onto OS, and returns "TRUE" to continue.
 
 13. CountRepeatMacro
-- Function: Fixed-length loop macro composed of CountExecMacro and CondRepeatMacro.
+- Purpose: Fixed-count loop macro composed from CountExecMacro and CondRepeatMacro.
 IS: CountRepeatMacro
 OS: nMacro A
 =>
-(Repeatedly executes A for n times; during execution, A may read and write OS stack data located beneath the count)
+(Executes A sequentially n times; during execution, A may read/write OS stack
+items beneath the counter)
 OS:
 
 14. EmptyStackCheckMacro
@@ -203,7 +221,8 @@ OS: ~
 =>
 IS:
 OS: (if ~~ is empty then "TRUE" else "FALSE")
-(Note: Only probes whether stack ~~ is empty; if non-empty, restores the top element intact without altering the contents of ~~.)
+(Note: Only probes whether stack ~~ is empty; if non-empty, restores the popped
+top element unchanged without altering ~~.)
 
 15. MapCheckMacro
 IS: MapCheckMacro
@@ -211,7 +230,8 @@ OS: A ~
 =>
 IS:
 OS: (if A in ~~ then "TRUE" else "FALSE")
-(Note: Probes whether key A exists in map ~~; if absent, cleans up the LOOKUP residue via 3 DiscardMacros.)
+(Note: Probes whether key A exists in map ~~; if absent, cleans up LOOKUP
+leftovers using 3 DropMacros.)
 
 --------------------------------------------------------------------------------
 II. Expression Splicing and Boolean Operation Macros
@@ -223,7 +243,8 @@ OS: B A
 =>
 IS:
 OS: B++A
-(Note: Unlike the primitive SPLICE, this macro swaps the argument order internally so that B, which entered the stack earlier, is spliced before A, which entered later.)
+(Note: Unlike low-level SPLICE, this macro swaps argument order internally so
+that B, pushed earlier, precedes A, pushed later.)
 
 17. OpenVarExprMacro
 IS: OpenVarExprMacro
@@ -259,7 +280,7 @@ OS: C B A
 =>
 IS:
 OS: (if C==[] then B else ["{","β"++A,"∈",B,"|",C["α"++A:="β"++A],"}"])
-(Note: A is the entity ID, B is the base set name SM[A], and C is the restrictor expression IM[A].)
+(Note: A is entity ID, B is base set name SM[A], C is restrictor expression IM[A].)
 
 22. GenQuantExprMacro
 IS: GenQuantExprMacro
@@ -267,7 +288,8 @@ OS: D C B A
 =>
 IS:
 OS: [D,"(",A,",",B,",",C,")"]
-(Note: D is the quantifier head, A is the variable name, B is the set expression, and C is the nuclear scope expression.)
+(Note: D is quantifier head, A is variable name, B is set expression, C is
+scope expression.)
 
 23. QuantExprMacro
 IS: QuantExprMacro
@@ -275,7 +297,8 @@ OS: D C B A
 =>
 IS:
 OS: [D,"(","γ"++A,",",B,",",C["α"++A:="γ"++A],")"]
-(Note: Automatically generates the outer variable γA and substitutes open variable αA with γA in nuclear scope C.)
+(Note: Automatically generates outer variable γA and replaces open variable αA
+with γA inside scope C.)
 
 24. PreRelExprMacro
 IS: PreRelExprMacro
@@ -283,7 +306,7 @@ OS: B A
 =>
 IS:
 OS: ["<","α"++B,",","α"++A]
-(Note: B is the situation Ω ID, and A is the predicate ID.)
+(Note: B is situation Ω ID, A is predicate ID.)
 
 25. MidRelExprMacro
 IS: MidRelExprMacro
@@ -291,7 +314,8 @@ OS: B A
 =>
 IS:
 OS: [A,",","α"++B]
-(Note: A is the already spliced prefix of the relation expression, and B is the argument entity ID to append.)
+(Note: A is the already spliced prefix of the relation expression; B is the
+argument entity ID to append.)
 
 26. PostRelExprMacro
 IS: PostRelExprMacro
@@ -300,22 +324,22 @@ OS: A
 IS:
 OS: [A,">"]
 
-27. AndOpMacro
-IS: AndOpMacro
+27. ConjOpMacro
+IS: ConjOpMacro
 OS: B A
 =>
 IS:
 OS: (if A=="TRUE" then B else "FALSE")
 
-28. OrOpMacro
-IS: OrOpMacro
+28. DisjOpMacro
+IS: DisjOpMacro
 OS: B A
 =>
 IS:
 OS: (if A=="TRUE" then "TRUE" else B)
 
-29. NotOpMacro
-IS: NotOpMacro
+29. NegOpMacro
+IS: NegOpMacro
 OS: A
 =>
 IS:
@@ -326,143 +350,282 @@ III. WS Wait-Stack Dispatch and Type-Matching Macros
 --------------------------------------------------------------------------------
 
 30. BindMacro
-- Function: Master dispatcher macro that drives continuation consumption on WS (typically runs immediately after a type tag).
-- Flow: Checks whether WS is empty. If WS is empty, directly discards the type tag at the top of OS (e.g., "SET_TYPE"); if WS is non-empty, pops the top waiting macro from WS, duplicates a copy back onto WS (to prevent loss if a subsequent type match fails), and executes the other copy.
+- Purpose: Master dispatcher driving continuation consumption on WS (typically
+  run immediately after pushing a type tag).
+- Flow: Checks whether WS is empty. If WS is empty, simply drops the type tag
+  (e.g., "SET_TYPE") from top of OS; if WS is non-empty, pops the top wait
+  macro from WS, pushes a duplicate back onto WS (to prevent loss on type
+  mismatch), and executes the other copy.
 
 31. MatchMacro
-- Function: Single-type match dispatcher. Expects [actualType, mismatchBranch, matchBranch, expectedType] pushed sequentially on OS.
-- Flow: Compares actualType with expectedType. If equal, pops and discards the backup copy reserved on WS by BindMacro, then executes matchBranch (without propagating further down WS); if unequal, preserves the backup copy on WS, puts actualType back onto OS, and executes mismatchBranch (typically DiscardMacro or a fallback match).
+- Purpose: Single-type match dispatcher. Expects [actual_type, mismatch_branch,
+  match_branch, expected_type] stacked on OS in order.
+- Flow: Compares actual_type and expected_type. If equal, pops and discards the
+  backup copy reserved on WS by BindMacro, then executes match_branch (halting
+  further propagation down WS); if unequal, preserves the backup copy on WS,
+  puts actual_type back on OS, and executes mismatch_branch (typically DropMacro
+  or the next matching layer).
 
 32. MatchBindMacro
-- Function: Chained single-type match dispatcher.
-- Flow: Identical to MatchMacro, except that after matchBranch finishes executing, it automatically pushes actualType back onto OS and invokes BindMacro again, thereby continuing to trigger deeper waiting macros of the same type on WS.
+- Purpose: Chained single-type match dispatcher.
+- Flow: Same as MatchMacro, except after match_branch finishes, automatically
+  pushes actual_type back onto OS and calls BindMacro again to continue
+  triggering deeper waiters of compatible type on WS.
 
 33. ListMatchMacro
-- Function: Multi-type match dispatcher. expectedType is a list of tags (e.g., ["SET_TYPE", "WRITE_TYPE"]).
-- Flow: Uses CondRepeatMacro to traverse the expectedType list; if actualType equals any element in the list, the match succeeds. On a hit, cleans up the WS backup copy and executes matchBranch; on a miss, preserves the WS backup copy and executes mismatchBranch.
+- Purpose: Multi-type match dispatcher. Expects expected_type to be a list of
+  tags (e.g., ["SET_TYPE", "WRITE_TYPE"]).
+- Flow: Iterates over the expected-tag list using CondRepeatMacro; succeeds if
+  actual_type equals any element in the list. On match, cleans up the WS backup
+  and executes match_branch; on mismatch, preserves the WS backup and executes
+  mismatch_branch.
 
 34. ListMatchBindMacro
-- Function: Chained multi-type match dispatcher.
-- Flow: Identical to ListMatchMacro, except that after matchBranch finishes executing, it automatically pushes actualType back onto OS and invokes BindMacro again to continue propagating down WS.
+- Purpose: Chained multi-type match dispatcher.
+- Flow: Same as ListMatchMacro, except after match_branch finishes,
+  automatically pushes actual_type back onto OS and invokes BindMacro to
+  continue propagating down WS.
 
 --------------------------------------------------------------------------------
-IV. Entity Generation, Unified Quantification, and Relation Construction Macros
+IV. Entity Creation, Quantification, Merging, and Relation Construction Macros
 --------------------------------------------------------------------------------
 
 35. SetGenMacro
-- Function: Low-level entity allocator. Consumes the base set name (middle) and arity count (bottom) from OS, and pops a new ID A from NS.
-- Effect: Pushes A onto QS, initializes SM[A], IM[A]:=[], OM[A]:=[], QM[A]:=[], AM[A], and leaves entity ID A at the top of OS.
+- Purpose: Low-level entity allocator. Consumes base set name (middle) and
+  arity count (lower) from OS, and pops a fresh ID A from NS.
+- Effect: Pushes A onto QS, initializes SM[A], AM[A], IM[A]:=[], OM[A]:=[],
+  QM[A]:=[] in order, and leaves entity ID A on top of OS.
 
 36. SetMacro count set
-- Function: Surface lexical generation entry point (with nominal-predicative parity).
-- Flow: Passes @count and @set to SetGenMacro to create entity A, then pushes "SET_TYPE" and invokes BindMacro to trigger all QuantMacros, WriteMacros, or VarMacros waiting on WS for this entity; leaves A at the top of OS upon completion.
+- Purpose: Surface lexical entry point (with nominal-predicative parity).
+- Flow: Passes @count and @set to SetGenMacro to create entity A, then pushes
+  "SET_TYPE" and invokes BindMacro to trigger all QuantifierMacros, WriteMacros,
+  or PreVarMacros waiting on WS for this entity; leaves A on top of OS when
+  finished.
 
 37. FallbackQuantExecMacro
-- Function: Checks whether QM[A] is empty. If empty, no quantifier was explicitly specified, so it automatically supplies the default quantifier "exist" and invokes QuantExprMacro; if non-empty, it directly executes the quantifier or writer macro pipeline stored in QM[A].
+- Purpose: Checks whether QM[A] is empty. If empty (no explicit quantifier was
+  specified), supplies the default quantifier "exist" and invokes QuantExprMacro;
+  if non-empty, executes the quantifier or writer pipeline stored in QM[A].
 
 38. QuantExecMacro
-- Function: Performs single-step quantifier wrapping on the top pending-closure entity on QS.
-- Flow: Pops the top entity A from QS; conjoins OM[A] with the current nuclear scope expression C (ConjExprMacro); wraps IM[A] and SM[A] into a set expression (SetExprMacro); invokes FallbackQuantExecMacro to complete single-layer quantifier wrapping; discards the 3 redundant intermediate arguments, deletes all map entries for A in QM, SM, IM, OM, and AM, and leaves the updated expression at the top of OS.
+- Purpose: Performs single-step quantifier wrapping on the specified entity A
+  at top of OS.
+- Flow: Pops entity ID A from top of OS (with scope expression C underneath);
+  conjoins OM[A] with C (ConjExprMacro); wraps IM[A] and SM[A] into a set
+  expression (SetExprMacro); calls FallbackQuantExecMacro to complete one layer
+  of quantifier wrapping; drops the 3 leftover arguments, deletes all map
+  entries for A in SM, AM, IM, OM, QM order, and leaves the updated expression
+  on top of OS.
 
 39. RelGenMacro
-- Function: Constructs a fixed-valence situation relation tuple.
-- Flow: Consumes predicate entity A from OS; internally creates a new situation entity "Ω" (simultaneously triggering WS with "SET_TYPE"); generates the prefix "<α_Ω,α_A"; looks up AM[A] to obtain the predicate's arity k, loops k times calling MidRelExprMacro to pop k arguments from OS and append ",α_arg"; finally appends ">", leaving the complete tuple string at the top of OS.
+- Purpose: Constructs a fixed-valence situation relation tuple.
+- Flow: Consumes predicate entity A from OS; internally creates a new situation
+  entity "Ω" (while triggering WS with "SET_TYPE"); builds prefix "<α_Ω,α_A";
+  looks up AM[A] to obtain predicate arity k and loops k times over
+  MidRelExprMacro, popping k arguments from OS in order and splicing ",α_arg";
+  finally appends ">", leaving the complete tuple on top of OS.
 
-40. InnerQuantMacro count perm
-- Function: Unified quantification operator (inner-mode version, used for relative clauses, inner event modification, etc.).
+40. MergeMacro
+- Purpose: Helper macro for conjunctively writing an expression back into a map.
+- Flow: Pops map identifier A (e.g., IM or OM), entity ID B, and the formula F
+  underneath from OS; reads existing entry A[B], computes A[B] ∧ F via
+  ConjExprMacro, and writes it back to A[B].
+
+41. InnerMergeMacro
+- Purpose: Writes the formula on top of OS into the Restrictor Map IM of the
+  current host on top of QS.
+- Flow: Pops top host A from QS, immediately puts A back onto QS, calls
+  MergeMacro to conjoin the top-of-OS formula into IM[A], and leaves host A on
+  top of OS.
+
+42. OuterMergeMacro
+- Purpose: Writes the formula on top of OS into the Scope Map OM of the current
+  host on top of QS.
+- Flow: Same as InnerMergeMacro, except it conjoins the top-of-OS formula into
+  OM[A] (rather than IM[A]) and leaves host A on top of OS.
+
+43. QuantMacro count perm
+- Purpose: Standalone formula-construction and quantification operator (does not
+  merge into a host).
 - Flow:
-  1) Unpacks @count via ExecMacro to decrement by 1 (serving as the number of variables to be closed);
-  2) Passes @perm and "PERMUTE_TYPE" to BindMacro to execute any permutation macros at the top of WS, dynamically adjusting the permutation and count;
-  3) Calls RelGenMacro to create situation Ω and construct relation tuple C;
-  4) Reorders the top entities on QS using the final permutation, and pops the new top entity as host entity D;
-  5) Loops (count - 1) times executing QuantExecMacro to sequentially close and wrap the 2nd through n-th entities into C;
-  6) Conjoins the resulting formula with the host's existing IM[D] and writes it back to IM[D], then pushes D back onto the top of both QS and OS.
+  1) Passes @count (without subtracting 1) and @perm along with "PERMUTE_TYPE"
+     to BindMacro, executing permutation macros on top of WS to dynamically
+     adjust the permutation and count;
+  2) Invokes RelGenMacro to create situation Ω and construct the relational
+     tuple C on top of OS;
+  3) Permutes the top elements of QS using the final permutation;
+  4) Loops `count` times over `[QS, GET, !, #QuantExecMacro]`, popping top
+     entities from QS and wrapping them around formula C, leaving the final
+     result on top of OS (when passed 0Macro and (), it only builds the
+     relational tuple on OS and leaves Ω on top of QS).
 
-41. OuterQuantMacro count perm
-- Function: Unified quantification operator (outer-mode version, used for declarative propositions, compound clause coordination, etc.).
-- Flow: Identical to InnerQuantMacro, except that step 6 conjoins the result and writes it back to the host entity's nuclear scope OM[D] (rather than IM[D]).
+44. InnerQuantMacro count perm
+- Purpose: One-step unified quantification operator (inner mode, for relative
+  clauses, event-internal modification, etc.).
+- Flow:
+  1) Unpacks and decrements @count by 1 via ExecMacro (giving the number of
+     variables to fold), and passes @perm with "PERMUTE_TYPE" to BindMacro to
+     run permutation macros at the top of WS;
+  2) Invokes RelGenMacro to create situation Ω and build relational tuple C;
+  3) Permutes top elements of QS with the final permutation, popping the new
+     top item as host entity D;
+  4) Loops `count - 1` times over `[QS, GET, !, #QuantExecMacro]`, folding
+     entities at positions 2..n around C;
+  5) Calls MergeMacro to conjoin the resulting formula with D's existing IM[D]
+     and write it back to IM[D], then pushes D back onto both QS and OS.
+
+45. OuterQuantMacro count perm
+- Purpose: One-step unified quantification operator (outer mode, for declarative
+  statements, clause coordination, etc.).
+- Flow: Identical to InnerQuantMacro, except Step 5 calls MergeMacro to conjoin
+  and write the result into the host entity's Scope Map OM[D] (rather than IM[D]).
 
 --------------------------------------------------------------------------------
-V. Cross-Clausal Variable Anaphora Macros
+V. Cross-Clausal Anaphora and Named Quantification Macros
 --------------------------------------------------------------------------------
 
-42. VarMacro var
-- Function: Controls an entity's temporary departure from QS and reference via bidirectional environment map EM.
+46. PreVarMacro var
+- Purpose: Forward variable binding and cross-clausal reference macro.
 - Flow: First checks via MapCheckMacro whether @var already exists in EM:
-  - If not yet present (initial binding): pushes a ListMatchBindMacro matching ["SET_TYPE","WRITE_TYPE"] onto WS; when triggered by a subsequent SetMacro, pops the new entity from QS, writes bidirectional entries (entity <-> @var) into EM, and preserves the type tag to keep propagating downward.
-  - If already present (cross-clausal reference): directly looks up the corresponding entity ID from EM, pushes it along with "SET_TYPE" onto OS, and invokes BindMacro to feed the entity reference onto OS (or pass it to VarCloseMacro).
+  - If absent (first binding): pushes a waiter onto WS matching ["SET_TYPE",
+    "WRITE_TYPE"] via ListMatchBindMacro; when the immediately following SetMacro
+    (or RelGenMacro creating Ω) emits its tag, pops the new entity from QS,
+    writes bidirectional entries (entity <-> @var) in EM, and keeps propagating
+    the original type tag down WS.
+  - If present (subsequent reference): looks up the entity ID from EM, pushes
+    it along with "SET_TYPE" onto OS, and invokes BindMacro, placing the entity
+    reference onto OS (or sequentially triggering QuantifierMacro, VarCloseMacro,
+    VarQuantMacro, etc. on WS).
 
-43. VarCloseMacro
-- Function: Ends the hidden state of a cross-clausal variable, returning it to QS for outer quantifier closure.
-- Flow: Pushes a ListMatchMacro matching ["SET_TYPE","WRITE_TYPE"] onto WS; when triggered by a subsequent second-reference VarMacro, pushes entity A back onto the top of QS, looks up EM and deletes the bidirectional map entries (A and its variable name), and terminates immediately (without leaving the entity on OS or propagating the tag further).
+47. PostVarMacro var
+- Purpose: Backward variable binding and cross-clausal reference macro.
+- Flow: Likewise checks via MapCheckMacro whether @var already exists in EM:
+  - If absent (first binding): does NOT enter WS; instead, immediately pops the
+    already-created entity A from top of QS and writes bidirectional entries
+    (A <-> @var) in EM, leaving OS unchanged. (Note: because first binding does
+    not trigger WS, any quantifier for this entity must be attached when the
+    entity is created, or later when closing via VarQuantMacro / VarCloseMacro.)
+  - If present (subsequent reference): identical to PreVarMacro—looks up the
+    entity ID from EM, pushes it with "SET_TYPE", and invokes BindMacro.
+
+48. VarCloseMacro
+- Purpose: Ends the parked state of a cross-clausal variable and returns it to
+  QS for permutation-based quantification closure.
+- Flow: Pushes a ListMatchMacro waiter onto WS matching ["SET_TYPE",
+  "WRITE_TYPE"]; when triggered by a subsequent reference via PreVarMacro /
+  PostVarMacro, pushes entity A back onto top of QS, looks up and deletes both
+  directions of the EM mapping (A and its variable name), and stops without
+  leaving an extra A on OS or propagating further down WS.
+
+49. VarQuantMacro
+- Purpose: Directly performs single-step quantifier closure by variable name on
+  the formula atop OS without routing back through QS.
+- Flow: Pushes a ListMatchMacro waiter onto WS matching ["SET_TYPE",
+  "WRITE_TYPE"]; when triggered by a subsequent PreVarMacro / PostVarMacro
+  reference (and any preceding QuantifierMacro or WriteMacros), directly invokes
+  #QuantExecMacro on entity A to wrap one quantifier layer around the formula
+  atop OS, looks up and deletes both directions of the EM mapping (A and its
+  variable name), and halts propagation.
 
 --------------------------------------------------------------------------------
-VI. QS Dynamic Permutation Macros
+VI. Dynamic QS Permutation Macros
 --------------------------------------------------------------------------------
-(Note: All 7 macros below push a MatchBindMacro matching "PERMUTE_TYPE" onto WS to rewrite the permutation tuple and count of the immediately following quantification macro; in the rules, B is the unpacked count and A is the permutation tuple.)
+(Note: Each of the 7 macros below pushes a MatchBindMacro waiter onto WS
+matching "PERMUTE_TYPE" to rewrite the permutation tuple and quantification count
+of an immediately following quantification macro; in the rules, B is the count
+passed into the permutation chain—equal to @count in QuantMacro, or @count - 1
+in Inner/OuterQuantMacro—and A is the permutation tuple.)
 
-44. SwapPermMacro
-Swaps the first and last elements of the permutation when triggered:
+50. SwapPermMacro
+Swaps first and last positions on trigger:
 OS: B A  =>  OS: B (SWAP A)
 
-45. LeftPermMacro
-Rotates the permutation left by one position when triggered:
+51. LeftPermMacro
+Rotates permutation one position left on trigger:
 OS: B A  =>  OS: B (LEFT A)
 
-46. RightPermMacro
-Rotates the permutation right by one position when triggered:
+52. RightPermMacro
+Rotates permutation one position right on trigger:
 OS: B A  =>  OS: B (RIGHT A)
 
-47. TopPermMacro
-Appends a new stack-bottom position (1+n) to the end of the permutation when triggered:
+53. TopPermMacro
+Appends a new bottom position (1+n) at the end on trigger:
 OS: B A  =>  OS: B (TOP A)
 
-48. BottomPermMacro
-Inserts 1 at the head of the permutation and increments original positions by 1 when triggered:
+54. BottomPermMacro
+Inserts 1 at the front and increments all existing indices by 1 on trigger:
 OS: B A  =>  OS: B (BOTTOM A)
 
-49. SideEffectTopPermMacro
-Executes TOP and increments the count by 1 (wrapping in one extra list layer) when triggered:
+55. SideTopPermMacro
+Applies TOP and increments count B by 1 (wrapping B in a list) on trigger:
 OS: B A  =>  OS: [B] (TOP A)
 
-50. SideEffectBottomPermMacro
-Executes BOTTOM and increments the count by 1 (wrapping in one extra list layer) when triggered:
+56. SideBottomPermMacro
+Applies BOTTOM and increments count B by 1 (wrapping B in a list) on trigger:
 OS: B A  =>  OS: [B] (BOTTOM A)
 
 --------------------------------------------------------------------------------
-VII. Generalized Quantifiers and Writer Macros (2.0 Prototype)
+VII. Generalized Quantifiers and Writer Macros (v2.1 Prototype)
 --------------------------------------------------------------------------------
 
-51. WriteSpliceMacro
-- Function: Consumes entity ID A and new rewrite-stage code B, retrieves existing stages C from QM[A], splices them sequentially into `[C, #ExecMacro, B, #ExecMacro]`, writes the result back to QM[A], and leaves A at the top of OS.
+57. WriteConcatMacro
+- Purpose: Consumes entity ID A and new rewrite-stage code B, fetches existing
+  stage C from QM[A], splices them sequentially as `[C, #ExecMacro, B,
+  #ExecMacro]` back into QM[A], and leaves A on top of OS.
 
-52. QuantKernelMacro
-- Function: Receives quantifier name A and generates the standard quantifier wrapper function `λB.λC.λD.[A, D, C, B, #QuantExprMacro, D, C, B]` (which expands to `A(γB, C, D')`, while retaining D, C, B to be cleaned up by the 3 DiscardMacros in the outer QuantExecMacro).
+58. QuantifierCoreMacro
+- Purpose: Takes quantifier name A and produces a standard quantifier wrapper
+  function `λB.λC.λD.[A, D, C, B, #QuantExprMacro, D, C, B]` (expanding to
+  `A(γB, C, D')`, while keeping D, C, and B for cleanup by the 3 DropMacros in
+  QuantExecMacro).
 
-53. QuantWriteKernelMacro
-- Function: Receives quantifier name A and generates the custom writer-mode wrapper function; first reads the three parameters "nuclear scope, set, variable name" pre-pushed beneath OS by writer macros via 3 ApplyExecMacros, calls GenQuantExprMacro to output `A(variable, set, scope)`, and restores the original D, C, B to the top of OS for discarding.
+59. QuantifierWriteCoreMacro
+- Purpose: Takes quantifier name A and produces a custom writer-mode wrapper
+  function; reads the three arguments ("scope, set, variable name") pushed
+  underneath OS by write macros via 3 ApplyExecMacro steps, calls
+  GenQuantExprMacro to output `A(variable, set, scope)`, and restores the
+  original D, C, B onto OS for cleanup.
 
-54. QuantMacro quant
-- Function: Configures a quantifier for an entity while supporting both normal mode and writer mode (pushes a dual-branch waiting macro onto WS):
-  - When encountering "SET_TYPE": stores `QuantKernelMacro(@quant)` directly into QM[A] and continues propagating "SET_TYPE".
-  - When encountering "WRITE_TYPE": appends `QuantWriteKernelMacro(@quant)` to the end of QM[A] via WriteSpliceMacro and continues propagating "WRITE_TYPE".
+60. QuantifierMacro quant
+- Purpose: Configures a quantifier for an entity, supporting both standard and
+  writer modes (pushes a two-branch waiter onto WS):
+  - On "SET_TYPE": stores `QuantifierCoreMacro(@quant)` directly into QM[A] and
+    keeps propagating "SET_TYPE".
+  - On "WRITE_TYPE": appends `QuantifierWriteCoreMacro(@quant)` to the end of
+    QM[A] via WriteConcatMacro and keeps propagating "WRITE_TYPE".
 
-55. PropWriteMacro var
-- Function: Pushes a waiting macro (matching "SET_TYPE" or "WRITE_TYPE") onto WS; when triggered, appends a pipeline stage to QM[A] that substitutes open variable `αA` with `@var` in nuclear scope D and pushes it to the bottom of OS at final quantification time, while converting the tag to "WRITE_TYPE" and continuing propagation.
+61. PropWriteMacro var
+- Purpose: Pushes a waiter onto WS (matching "SET_TYPE" or "WRITE_TYPE"); when
+  triggered, appends a pipeline stage to QM[A] that, upon final quantification,
+  substitutes open variable `αA` with `@var` in scope D and pushes it to the
+  bottom of OS, converting the tag to "WRITE_TYPE" and propagating onward.
 
-56. SetWriteMacro
-- Function: Pushes a waiting macro (matching "SET_TYPE" or "WRITE_TYPE") onto WS; when triggered, appends a pipeline stage to QM[A] that pushes set expression C to the bottom of OS at final quantification time for QuantWriteKernelMacro to read, while converting the tag to "WRITE_TYPE" and continuing propagation.
+62. SetWriteMacro
+- Purpose: Pushes a waiter onto WS (matching "SET_TYPE" or "WRITE_TYPE"); when
+  triggered, appends a pipeline stage to QM[A] that pushes set expression C to
+  the bottom of OS for QuantifierWriteCoreMacro to read, converting the tag to
+  "WRITE_TYPE" and propagating onward.
 
-57. VarWriteMacro var
-- Function: Pushes a waiting macro (matching "SET_TYPE" or "WRITE_TYPE") onto WS; when triggered, appends a pipeline stage to QM[A] that pushes `@var` to the bottom of OS at final quantification time for QuantWriteKernelMacro to read, while converting the tag to "WRITE_TYPE" and continuing propagation.
+63. VarWriteMacro var
+- Purpose: Pushes a waiter onto WS (matching "SET_TYPE" or "WRITE_TYPE"); when
+  triggered, appends a pipeline stage to QM[A] that pushes `@var` to the bottom
+  of OS for QuantifierWriteCoreMacro to read, converting the tag to "WRITE_TYPE"
+  and propagating onward.
 
-58. ClearWriteMacro
-- Function: Pushes a waiting macro (matching "SET_TYPE" or "WRITE_TYPE") onto WS; when triggered, resets QM[A] to the empty list `[]` and restores the tag back to "SET_TYPE" for downward propagation, used to zero out previously accumulated quantifier or writer pipelines.
+64. ClearWriteMacro
+- Purpose: Pushes a waiter onto WS (matching "SET_TYPE" or "WRITE_TYPE"); when
+  triggered, resets QM[A] to the empty list `[]` and restores the type tag back
+  to "SET_TYPE" for onward propagation, clearing previously accumulated
+  quantifiers or writer pipelines.
 
 --------------------------------------------------------------------------------
-VIII. Number Macros
+VIII. Numeral Macros
 --------------------------------------------------------------------------------
 
-59. 0Macro ~ 9Macro
-- Definition: 0Macro := [], 1Macro := [0Macro], 2Macro := [1Macro], ..., 9Macro := [8Macro].
-- Function: Encodes natural numbers 0–9 via the nesting depth of Peano nested lists, used as count arguments for SetMacro (AM arity), CountRepeatMacro, and Inner/OuterQuantMacro.
+65. 0Macro ~ 9Macro
+- Definition: 0Macro := [], 1Macro := [0Macro], 2Macro := [1Macro], ...,
+  9Macro := [8Macro].
+- Purpose: Encodes natural numbers 0–9 via Peano-style nested list depth for
+  use as count arguments in SetMacro (AM arity), CountRepeatMacro, QuantMacro,
+  and InnerQuantMacro / OuterQuantMacro.

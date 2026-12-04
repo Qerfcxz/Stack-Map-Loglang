@@ -1,264 +1,322 @@
 ================================================================================
-SML (Stack-Map-Loglang) 2.0 Design Notes and Future Plans
+SML (Stack-Map-Loglang) 2.1 Design Notes & Future Plans
 ================================================================================
 
-This document serves as a supplement to the SML 2.0 formal specification,
-recording the basic design rationale of the current version, known functional
-boundaries (including deferred or unimplemented parts), and preliminary ideas
-for natural-language realization and architectural layering.
+This document serves as a companion note to the SML 2.1 formal specification,
+recording the core design rationale, design tradeoffs, current boundaries
+(including deferred or unimplemented features), and preliminary ideas for
+natural-language realization and engineering layering.
 
 --------------------------------------------------------------------------------
-Table of Contents
+Contents
 --------------------------------------------------------------------------------
-1. Basic Rationale: An Open Relational "Annotation" Model
-2. Current Boundaries of Version 2.0: Templates, Generalized Quantifiers, Negation, and Deferred Items
-3. Natural-Language Realization Ideas: Phonology, Orthography, and Isolating Morphology
-4. Architectural Layering: Thoughts on Two-Pass Parsing
-5. Conclusion: Stage Positioning of Version 2.0
+1. Core Idea: An Open Relational "Annotation" Model and Stack Division of Labor
+2. Current Boundaries of v2.1: Templates, Generalized Quantifiers, Negation, and Deferred Items
+3. Natural-Language Realization Concepts: Phonology, Orthography, and Isolating Morphology
+4. Architectural Layering: Two-Pass Parsing Concept
+5. Conclusion: Positioning of v2.1
 
 ================================================================================
-1. Basic Rationale: An Open Relational "Annotation" Model
+1. Core Idea: An Open Relational "Annotation" Model and Stack Division of Labor
 ================================================================================
 
-In mainstream formal semantics (such as Montague Grammar) and the design of some
-logical conlangs, it is common to pre-build specific model assumptions into the
-syntactic kernel—for instance, fixed sets of possible worlds, specific
-spatiotemporal structures, or relatively complex type hierarchies. Such an
-approach tends to make the underlying rules heavy and awkward to adjust when
-different expressive needs arise.
+In mainstream formal semantics (such as Montague Grammar) and some logical
+conlangs, specific ontological or physical assumptions are often introduced into
+the lower layers of the grammar in advance—for example, a fixed set of possible
+worlds, a specific spatiotemporal structure, or an elaborate type hierarchy.
+Such approaches tend to make the underlying rules heavy and inconvenient to
+adjust when facing different expressive needs.
 
-SML leans toward a relatively neutral, lightweight approach, viewing the
-semantic construction of a sentence primarily as a process of "incrementally
-appending relational annotations" to concepts and situations:
+SML adopts a relatively neutral and lightweight approach, viewing the semantic
+construction of a sentence primarily as a process of "incrementally appending
+relational annotations" to concepts and situations:
 
-1.1 The Syntactic Engine Only Handles Connectivity and Closure
-    Through the 2.0 refactoring, SML stripped away the complex stacks and
-    specialized mechanisms of earlier versions, tightening the microkernel into
-    a state machine composed of 5 stacks (IS, NS, QS, WS, OS), 6 maps (SM, IM,
-    OM, QM, AM, EM), and 19 core reduction rules (3 Start Rules + 16 Loop Rules).
-    The underlying engine primarily guarantees just two things:
+1.1 The Grammar Engine Handles Only Connectivity and Closure
+    Underneath SML 2.1 lies a state machine composed of 5 stacks (IS, NS, QS,
+    WS, OS), 6 maps (SM, AM, IM, OM, QM, EM), and 19 core reduction rules (3
+    Start Rules + 16 Loop Rules). The underlying engine guarantees two main
+    things:
     - Nominal-predicative parity and fixed-valence tuples: Nouns and predicates
-      are lexically generated in a uniform way by SetMacro, distinguished only
-      by the number of arguments each requires via the Arity Map (AM). Each
-      quantificational combination generates a situation entity Ω and consumes
-      the corresponding number of constituents from the Output Stack, forming a
-      compact relational tuple <Ω, predicate, argument...>;
-    - Domain partitioning of restricted quantifiers: By reordering and folding
-      the Quant Stack (QS) via "InnerQuantMacro" and "OuterQuantMacro", the
-      resulting propositions are conjoined and written into the target host's
-      restrictor (IM) or nuclear scope (OM), respectively.
-    As for what worldview, notion of time, or physical model underlies a
-    concrete proposition, that is in principle left to specific lexical
-    relations and upper-layer conventions, while the microkernel itself stays
-    as neutral as possible.
+      are generated uniformly by SetMacro at the lexical level, distinguished
+      only by the number of arguments each requires in the Arity Map (AM). Each
+      time a proposition is constructed, a situation entity Ω is created, and
+      the corresponding number of arguments are consumed from the Output Stack
+      (OS) to form a compact relational tuple <Ω, predicate, argument...>;
+    - Domain partitioning for restricted quantification: One can either use
+      InnerQuantMacro and OuterQuantMacro to permute and fold the Quant Stack
+      (QS) in one step and write the result into the target host's Restrictor
+      Map (IM) or Scope Map (OM); or use QuantMacro, VarQuantMacro, and
+      InnerMergeMacro / OuterMergeMacro to decouple and flexibly schedule
+      formula construction, closure by variable name, and host merging.
+    As for what worldview, temporal model, or physical theory lies behind a
+    particular proposition, that is left in principle to specific lexical
+    relations and higher-level conventions; the microkernel itself remains as
+    neutral as possible.
 
-1.2 Ideas for Relationalizing Common Linguistic Categories
-    By "appending relational tuples to situations or entities," many traditional
-    linguistic categories can potentially be converted into local semantic
-    annotations without rushing to add specialized rules to the underlying
-    kernel:
-    - Tense and Aspect: Prefer not to introduce dedicated tense syntactic
-      markers, treating them instead as spatiotemporal relations attached to
-      situation variable e (e.g., "occurred_at(e, yesterday)" or accompanied by
-      frame-of-reference specifications). This accommodates coarse-grained
-      everyday expressions while retaining room for refinement on demand.
-    - Modality and Possibility: For now, avoid binding directly to a fixed set
-      of possible worlds, leaning instead toward incremental characterization via
-      annotations of degree, likelihood, or evidential source (e.g.,
-      "likelihood(e, 50%)", "evidence_source(e, firsthand)"). Details regarding
-      situation model constraints and modal nesting are left for later work.
-    - Interrogative Interface: Question words can roughly be treated as
-      unfilled named placeholders. In conversational interaction, the respondent
-      explicitly specifies which placeholder is being filled, thereby completing
-      the information.
-    - Plurality and Collectivity/Distributivity: Avoid introducing complex
-      mereological algebras at the low level; instead, plan to distinguish
-      distributive and collective readings at the lexical and template levels
-      through set-level operations.
+1.2 Relationalizing Linguistic Categories and Ω Domain Transformations
+    By "appending relational tuples to situations or entities" or "applying a
+    set transformation to the situation domain before construction," many
+    traditional linguistic categories can be handled as local semantic
+    operations without rushing to add specialized rules to the core kernel:
+    - Tense and aspect: Instead of introducing dedicated syntactic tense
+      markers, tense/aspect can be treated as spatiotemporal relations attached
+      to the situation variable e (e.g., "occurred_at(e, yesterday)" or with an
+      explicit reference frame). This accommodates coarse-grained everyday
+      expressions while preserving room for finer specification when needed.
+    - Modality, irrealis contexts, and Ω set transformations:
+      Rather than hardcoding a single rigid possible-worlds framework into the
+      underlying grammar, situations belong by default to the generic base
+      situation set Ω. However, when dealing with modality, counterfactuals,
+      dreams, and similar contexts, the plan is to first map Ω via a
+      transformation operator into a corresponding restricted or extended
+      situation set (e.g., "PossibleWorld_Ω", "DreamWorld_Ω") during
+      situation construction, and only then allow attaching relations that are
+      valid for elements of that set (for instance, "probability(e, 50%)" can
+      only be legitimately attached when e belongs to "PossibleWorld_Ω").
+      Moreover, the Ω transformation itself only needs to specify the domain
+      type to which the situation belongs (e.g., merely marking it as
+      "DreamWorld_Ω"), without forcing details such as "whose dream" inside the
+      transformation operator—such details can continue to be attached externally
+      to e as ordinary relational annotations. If a particular scenario calls for
+      it, the transformation can also accept parameters, which at the
+      interpreter level simply manifest as string or structural splicing of set
+      expressions. Furthermore, such transformations can stack layer by layer on
+      demand (e.g., "DreamWorld" followed by "PossibleWorld" to express a
+      possibility within a dream). How these composite situation sets are
+      evaluated model-theoretically is outside the jurisdiction of the
+      low-level state-machine interpreter and is left to higher-level semantic
+      conventions.
+    - Interrogative interface: Wh-words can roughly be viewed as unfilled named
+      placeholders. In dialogue, the respondent explicitly indicates which
+      placeholder is being filled to complete the information.
+    - Plurals, distributivity, and collectivity: Rather than introducing complex
+      mereological individual algebras into the kernel, the intention is to use
+      set-level operations at the lexical and template levels to distinguish
+      distributive and collective readings.
 
 1.3 From Tree Modification to Directed Acyclic Graphs (DAGs)
-    Under the left-to-right postfix stream of version 2.0, by leveraging the
-    continuation dispatch mechanism of the Wait Stack (WS) and the ability of
-    Inner/OuterQuantMacros to reorder QS, the system can naturally construct
-    multi-layered nested modification structures (such as multi-level nested
-    relative clauses). Meanwhile, combined with "VarMacro" and "VarCloseMacro"
-    backed by the bidirectional Environment Map (EM), the same entity can be
-    referenced multiple times across clauses after leaving the local Quant Stack,
-    and finally closed uniformly. This enables cross-referential anaphora at
-    the logical level across the whole sentence, forming a Directed Acyclic
-    Graph (DAG) topology and alleviating to some extent the limitations of a
-    linear speech stream in complex reference.
+    Under the left-to-right postfix stream, with the continuation dispatch
+    mechanism of the Wait Stack (WS) and the QS permutation capability of
+    InnerQuantMacro / OuterQuantMacro, the system naturally constructs deeply
+    nested modification structures (such as multi-level nested relative
+    clauses). Meanwhile, together with PreVarMacro / PostVarMacro,
+    VarCloseMacro, and VarQuantMacro backed by the bidirectional Environment
+    Map (EM), the same entity can leave the local Quant Stack, be referenced
+    multiple times across clauses, and finally be returned to QS or closed
+    step by step by variable name. This allows a whole sentence to express
+    cross-clausal coreference at the logical level, forming a Directed Acyclic
+    Graph (DAG) topology and alleviating the limitations of linear speech flow
+    on complex reference.
+
+1.4 Tradeoffs in Word Order, Permutation Burden, and Decoupled Construction/Quantification
+    Regarding linear surface input and readability, the current design makes
+    the following practical tradeoffs:
+    - The cognitive burden of permutations is not as severe as its theoretical
+      worst case: most everyday verbs have small arity (typically 1–3 arguments),
+      and a few fixed common permutations can simply be memorized much like
+      different "voices" in natural languages. Moreover, in the vast majority of
+      cases using default quantification, the relative quantification order
+      between the verb itself and the situation variable Ω does not matter, so
+      the effective degrees of freedom in a permutation can often be reduced by
+      2. Even in relative clauses, treating the verb and Ω as a unit reduces the
+      effective permutation length by 1 (and a relative clause, as a nested
+      structure, inherently carries extra structural information anyway).
+    - Step-by-step construction and named quantification offset the readability
+      cost of complex sentences: for intricate sentences with heavy cross-reference
+      or deep scope nesting, one can use QuantMacro (such as `(QuantMacro 0Macro ())`,
+      which builds only the relational tuple without closing it) together with
+      PreVarMacro / PostVarMacro, VarQuantMacro, and InnerMergeMacro / OuterMergeMacro
+      to quantify variables one by one by name from inside out—much like writing
+      standard mathematical logic formulas—avoiding the mental arithmetic of
+      high-arity permutations.
+    - Current word order remains stable: the existing left-to-right postfix
+      stream and step-by-step closure syntax are already self-consistent and
+      ergonomic enough for personal use. Although surface reading order still
+      has room for optimization, there are no plans to alter the word-order
+      rules at present.
 
 ================================================================================
-2. Current Boundaries of Version 2.0: Templates, Generalized Quantifiers, Negation, and Deferred Items
+2. Current Boundaries of v2.1: Templates, Generalized Quantifiers, Negation, and Deferred Items
 ================================================================================
 
-In terms of word formation and higher-level semantic components, version 2.0 has
-prioritized validating the core microkernel and basic compositional flow. Several
-important components remain at a prototype stage or are temporarily deferred, as
-documented frankly below:
+On the lexical and higher-level semantic side, v2.1 prioritizes validating the
+core microkernel, unified quantification, and decoupled construction/named
+quantification mechanisms. Several important components remain in prototype form
+or have not yet been implemented, as documented candidly below:
 
-2.1 Ideas for Word Formation and Compound Templates
-    As a constructed language, SML plans to minimize traditional affixal
-    derivation or morphological inflection, preferring to handle word formation
-    via "compound templates" (i.e., macros). For example, when constructing the
+2.1 Word Formation and Compound Templates
+    As a constructed language, SML aims to minimize traditional derivational
+    affixation or inflectional morphology, preferring to handle word formation
+    through "compound templates" (i.e., macros). For example, to build the
     concept "fisherman," one can define a template meaning "an x whose
-    occupation is processing y"; passing "person" and "fish" sequentially lets
-    the underlying reduction automatically assemble the compound semantics.
-    In practical use, templates can explicitly specify precise predicate
-    relations (suitable for academic or rigorous expression), or introduce a
-    generic "vague association" predicate to save stream length, leaving the
-    specific pragmatic interpretation to be inferred from context.
+    occupation involves handling y"; passing in "person" and "fish" in order
+    causes the underlying reductions to assemble the compound semantics
+    automatically.
+    In practice, templates can either specify exact predicate relations
+    (suited for academic or rigorous contexts) or use a generic "vague
+    association" predicate to save utterance length, leaving specific pragmatic
+    inferences to context.
 
 2.2 Current Status of Generalized Quantifiers and Three Paths
-    In version 2.0, the low-level hook mechanism for generalized quantifiers is
-    already connected, yet common quantifiers themselves are far from complete:
-    - The general "XXWriteMacros" have only reached a prototype stage:
-      The current macro library implements "PropWriteMacro", "VarWriteMacro",
-      "SetWriteMacro", and "ClearWriteMacro", along with the accompanying
-      "QuantMacro" and "WriteSpliceMacro". Using the WRITE_TYPE tag and the QM
-      map, this mechanism preliminarily validates the feasibility of "directly
-      rewriting quantifier variables, restrictor sets, and nuclear scope
-      expressions at the macro level." However, it is currently still fairly
-      raw and low-level, amounting only to a functional prototype.
-    - Common generalized quantifier macros are actually not yet implemented:
-      Version 2.0's standard macro library has not yet built a usable suite of
-      everyday generalized quantifiers (such as "exist", "forall", "at most/at
-      least n", "most", "no/none", etc.).
-    - The two current approaches and a planned middle path:
-      Given the current macro mechanism, there are effectively only two rather
+    In v2.1, the low-level hook mechanism for generalized quantifiers is wired
+    up, but commonly used quantifiers themselves are far from complete:
+    - The generic "XXWriteMacro" pipeline is currently only a prototype:
+      The current macro library implements PropWriteMacro, VarWriteMacro,
+      SetWriteMacro, and ClearWriteMacro, working alongside QuantifierMacro
+      and WriteConcatMacro. Using the WRITE_TYPE tag and the QM map, this
+      mechanism preliminarily validates the feasibility of rewriting quantifier
+      variables, restrictor sets, and scope expressions at the macro level.
+      However, it is still primitive and low-level, serving only as a proof of
+      concept.
+    - Everyday generalized quantifier macros are not yet implemented:
+      The standard macro library does not yet provide a ready-to-use set of
+      common generalized quantifiers (such as "exists," "for all," "at most/at
+      least n," "most," "none," etc.).
+    - The two existing extremes and the planned middle path:
+      Given the current macro mechanism, there are practically only two rather
       extreme ways to express generalized quantifiers:
-      1) The general "XXWriteMacro" path: using various writer macros to
-         assemble and rewrite quantification structures piece by piece at the
-         low level. High freedom, but far too tedious to write;
-      2) The plain-string "QuantMacro" path: passing a name string directly via
-         "QuantMacro" (such as "forall", "Quant0", etc.), serving only as a
+      1) The generic "XXWriteMacro" path: using write macros to piece together
+         and rewrite quantification structures segment by segment at a low
+         level. High flexibility, but overly verbose to write;
+      2) The pure-string "QuantifierMacro" path: passing a name string directly
+         via QuantifierMacro (such as "forall" or "Q0"), serving purely as a
          symbolic placeholder in the output formula without expanding its
          internal logical structure.
-      Between these two paths, there ought to be a more practical middle path:
-      exposing and encapsulating the internal logical details of common
-      generalized quantifiers (which may also take parameters)—for example,
-      actually expanding a quantifier like "no/none" into a composite form such
-      as "not (exist(...))", which is neither a black box like a string
-      placeholder nor requires manually writing low-level writer macro
-      sequences every time. This middle path has not yet been fully thought
-      through and is planned for formal implementation after careful design
-      later on.
+      Between these two paths, there ought to be a much more practical middle
+      path: exposing and encapsulating the internal logical details of common
+      generalized quantifiers (with parameter support)—for example, actually
+      expanding a quantifier like "no / none" into a composite form like
+      "not (exist(...))", so that it is neither a black-box string placeholder
+      nor something requiring hand-written low-level write-macro pipelines
+      every time. This middle path has not yet been fully thought through and
+      is reserved for careful design and implementation later.
 
-2.3 Current Status of Negation Mechanisms
-    As a related point, precisely because the aforementioned route of "expanding
-    the internal details of common generalized quantifiers" has not yet landed,
-    version 2.0 does not actually handle negation at present.
-    Earlier versions had independently designed "three-track negation macros"
-    targeting different stack positions, but those were removed during the 2.0
-    kernel-simplification refactoring. Going forward, negation (including
-    quantifier-level negation, sentential negation, and local relational
-    negation, etc.) is expected to be integrated into the generalized
-    quantifier expansion and predicate/writer macro system as a whole, and
-    completed once the overall design is clear.
+2.3 Negation Design and Current Status
+    Version 2.1 has not yet formally implemented negation macros in the macro
+    library, though the design direction is already relatively clear and is
+    expected to be split into two layers:
+    - Propositional and clausal negation (InnerNegMacro / OuterNegMacro):
+      The plan is to add InnerNegMacro and OuterNegMacro, hooked via WS and
+      BindMacro (similar to how permutation macros act on quantification
+      macros). They will apply after the current clause finishes folding and
+      *before* conjoining into the host's IM or OM, directly negating the folded
+      clause formula. When using the decoupled QuantMacro + VarQuantMacro +
+      InnerMergeMacro / OuterMergeMacro pipeline, a negation operator can also
+      be inserted directly once the formula on top of OS is built (e.g., either
+      before or after closing the situation variable by name, prior to merging),
+      giving flexible control over the relative scope of negation and event
+      existential quantification.
+    - Local/constituent negation handled via generalized quantifiers:
+      Common local or focus negation in natural language is not expected to
+      have dedicated thematic polarity bits; instead, it will be expressed
+      uniformly via generalized quantifiers and restrictor conditions. For
+      example, "It wasn't me who did it" is expressed logically as "There exists
+      some individual satisfying the restriction 'not me' who did it."
+    Once the middle-path expansion scheme for generalized quantifiers settles,
+    the negation macros will be added alongside it.
 
 2.4 Temporary Deferral of Adjectives and Adverbs
-    Earlier plans considered using degree semantics (such as introducing a
-    measure set on the normalized interval 0~1 and interval transformation
-    operators) to express adjectives and adverbs, or treating them as a
-    convenient subset of relative clauses and unary/n-ary predicates. However,
-    before the core quantifier expansion and negation mechanisms are fully
-    settled, prematurely introducing a specialized modification or degree
-    mechanism risks increasing coupling. Therefore, in the current 2.0 version,
-    the concrete implementation of adjectives and adverbs is temporarily
-    deferred until later versions can sort them out together.
+    Previous ideas for adjectives and adverbs involved degree semantics (such
+    as introducing a normalized [0, 1] measurement set and interval-transform
+    operators) or treating them as a convenient subset of relative clauses and
+    unary/n-ary predicates. However, before the core quantifier expansion and
+    negation mechanisms stabilize, introducing a specialized modification or
+    degree system prematurely would increase coupling. Therefore, in v2.1,
+    concrete implementations of adjectives and adverbs are temporarily deferred
+    until future revisions.
 
 ================================================================================
-3. Natural-Language Realization Ideas: Phonology, Orthography, and Isolating Morphology
+3. Natural-Language Realization Concepts: Phonology, Orthography, and Isolating Morphology
 ================================================================================
 
-Should this formal system be developed further into a genuinely readable,
-speakable, and writable constructed human language, the following preliminary
-ideas exist for its surface linguistic form (still at the conceptual stage):
+If this formal system is later developed into a genuinely speakable, audible,
+and writable constructed language, the surface linguistic form currently has the
+following preliminary ideas (still at the conceptual stage):
 
 3.1 Minimalist Phonology
-    - Reducing perceptual load: Minimize easily confused phonemic contrasts
-      (such as voicing contrasts, aspiration contrasts, stress contrasts, etc.),
-      with an overall phonological style leaning toward a simple syllabary akin
-      to Hiragana.
-    - Regular syllable pattern: Consider having words follow a relatively
-      strict alternating structure (such as a standard VCVC...V pattern). If
-      word boundaries carry a degree of self-delimitation in phonotactics,
-      listeners could reduce reliance on pauses in continuous speech and lower
-      segmentation ambiguity.
+    - Low perceptual load: Avoid easily confused phonemic contrasts as much as
+      possible (such as voicing contrasts, aspiration contrasts, lexical stress
+      contrasts, etc.), favoring a clean syllabic style similar to Japanese
+      hiragana.
+    - Regular syllable patterns: Words may follow a strict alternating
+      structure (such as a standard VCVC...V pattern). If word boundaries are
+      self-delimiting in phonotactics, listeners can reduce reliance on pauses
+      in continuous speech and avoid segmentation ambiguity.
 
-3.2 Orthography Ideas
-    - Preliminary thoughts involve designing an original script combining the
-      linear traits of an alphabet with the compact structure of an Abugida;
-    - Consonants serve as base glyphs while vowels act as attached or embedded
-      marks, aiming for an appropriate balance between writing density and
-      orthographic regularity.
+3.2 Orthography Concept
+    - The initial idea is to design an original script combining the linear
+      clarity of an alphabet with the compact structure of an abugida;
+    - Consonants serve as base glyphs while vowels attach or embed as
+      diacritic/ligature marks, aiming for a balance between writing density and
+      strict grapheme-to-phoneme regularity.
 
 3.3 Isolating Morphology
-    - Plan to adopt a relatively pure isolating morphology: no case inflection,
-      conjugation, or tense word-form changes;
-    - Grammatical functions traditionally carried by inflectional morphology
-      are delegated primarily to independent function words or macro templates;
-    - Word forms themselves remain constant, with semantic composition relying
-      mainly on the linear consumption order in the state machine.
+    - Intended to adopt a purely isolating typology: no case declension, verb
+      conjugation, or tense inflection;
+    - Grammatical functions traditionally carried by inflection are delegated
+      to independent function words or macro templates;
+    - Lexical stems remain invariant, and semantic composition depends solely on
+      the linear consumption order in the state machine.
 
 ================================================================================
-4. Architectural Layering: Thoughts on Two-Pass Parsing
+4. Architectural Layering: Two-Pass Parsing Concept
 ================================================================================
 
-During experimentation with pure stack-based state machines, stack invariants
-tend to be sensitive to rule modifications; stuffing pragmatic special cases
-directly into the low-level state machine easily causes rule complexity to
-balloon. Hence, an engineering architecture following a "Two-Pass" decoupling
-approach is planned:
+In experimenting with pure stack-based state machines, stack invariants tend to
+be sensitive to rule changes; cramming pragmatic special cases directly into the
+low-level machine quickly causes rule complexity to explode. Hence, an
+engineering architecture using a decoupled "Two-Pass" pipeline is planned:
 
-4.1 Pass 1: Frontend Preprocessing (Surface and Pragmatic Expansion)
-    Primarily responsible for handling non-at-issue content and syntactic sugar:
-    - Speaker's subjective attitude and mood (such as modal particles and
-      epistemic confidence cues);
-    - Non-restrictive modification (such as parentheticals or non-restrictive
-      relative clauses): logically, such constituents should not be stuffed
-      directly inside the scope of local quantifiers (especially non-monotonic
-      ones), and are suited for stripping or lifting at the frontend;
-    - Expansion of high-level macro templates and common shorthands, converting
-      surface sentences into canonical low-level instruction streams.
+4.1 Pass 1: Frontend Preprocessing (Surface & Pragmatic Expansion)
+    Primarily handles non-at-issue dimensions and syntactic sugar:
+    - Speaker attitudes and mood (e.g., modal particles, evidential/confidence
+      hints);
+    - Non-restrictive modifiers (such as parentheticals or non-restrictive
+      relative clauses), which logically should not sit inside the scope of
+      local (especially non-monotonic) quantifiers and are better stripped or
+      hoisted at the frontend;
+    - Expansion of high-level macro templates and common shorthands, translating
+      surface syntax into a canonical low-level instruction stream.
 
 4.2 Pass 2: Core Stack State Machine (Semantic Reduction Kernel)
-    Focuses on core truth-conditional operations of first-order formal semantics:
-    - Strictly executes the frozen 2.0 5-stack, 6-map machine (IS/NS/QS/WS/OS
-      and SM/IM/OM/QM/AM/EM) and its 19 core reduction rules;
+    Focuses on core first-order truth-conditional semantic operations:
+    - Strictly executes the 5 stacks and 6 maps of v2.1 (IS/NS/QS/WS/OS and
+      SM/AM/IM/OM/QM/EM) and the 19 core reduction rules;
     - Handles fixed-valence tuple assembly, restricted quantifier closure,
-      permutation scheduling, and cross-clausal pronoun anaphora.
-    (Additionally, in engineering implementation, macros are logically
-    equivalent to derived rules above the microkernel. If execution efficiency
-    needs optimization later, stable and frequently used macros can be promoted
-    directly to built-in extended rules in the interpreter while keeping the
-    microkernel axioms themselves minimal.)
+      permutation scheduling, step-by-step named quantification, and
+      cross-clausal anaphora.
+    (Additionally, in implementation, macros are logically equivalent to derived
+    rules above the microkernel. If execution speed needs optimization later,
+    stable, high-frequency macros can be promoted into built-in interpreter
+    extensions while keeping the microkernel axioms minimal.)
 
 ================================================================================
-5. Conclusion: Stage Positioning of Version 2.0
+5. Conclusion: Positioning of v2.1
 ================================================================================
 
-Evolving from initial attempts to the current version 2.0, SML's primary
-progress lies in distilling a relatively clean and self-consistent microkernel:
-replacing earlier complex specialized mechanisms with fixed-valence tuples and
-unified "Inner/OuterQuantMacros," and passing foundational tests such as
-multi-layer relative clauses and donkey sentences via the WS continuation stack
-and bidirectional EM map.
+At present, the core rule set of SML 2.1 is essentially stable. Through the
+unified inner/outer quantification mechanism as well as decoupled formula
+construction, closure by variable name, and merging (`QuantMacro`,
+`PreVarMacro`/`PostVarMacro`, `VarQuantMacro`, and
+`InnerMergeMacro`/`OuterMergeMacro`), it has passed core test cases including
+ordinary declaratives, multi-level relative clauses, donkey sentences, and
+step-by-step named closure.
 
-At this stage, the underlying rule set of version 2.0 is largely stable and can
-be frozen first; however, from the perspective of an entire language system, it
-remains only an interim skeletal version with several open blanks:
-- Generalized quantifiers (especially the middle implementation path that exposes
-  internal logical details and accepts parameters) and the entire **negation
-  system** have not yet been realized;
-- The expression of **adjectives and adverbs** is temporarily deferred until
-  the quantification and modification models are further clarified;
+From the perspective of a complete language system, however, v2.1 remains an
+interim skeleton version with several key areas still open:
+- **Generalized quantifiers** (especially the parameterized middle path that
+  exposes internal logical structure) and **negation mechanisms** (`InnerNegMacro`
+  / `OuterNegMacro` and generalized-quantifier-based local negation) have not
+  yet been added to the macro library;
+- Concrete macro interfaces for **Ω set transformations** (possible worlds,
+  dream worlds, and stacked transformations) remain to be implemented;
+- **Adjectives and adverbs** remain temporarily deferred until the
+  quantification and negation models stabilize;
 - Natural-language phonology, orthography, and the Pass 1 frontend toolchain
-  also remain in the preliminary conceptual stage.
+  remain at the conceptual stage.
 
-The main direction ahead is, while keeping the kernel restrained, to first
-think through and implement the two foundational gaps—"internal expansion of
-common generalized quantifiers" and "negation mechanisms"—into the macro
-library, before gradually filling out the upper-layer vocabulary and template
-system.
+The next main direction is to keep the 19-rule microkernel restrained while
+implementing "internal expansions of common generalized quantifiers,"
+"Inner/OuterNegMacro," and "Ω domain transformations" in the standard macro
+library, before further enriching the higher-level lexicon and template system.
+================================================================================
